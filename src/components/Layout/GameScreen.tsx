@@ -4,6 +4,7 @@ import MarbleSelector from '../UI/MarbleSelector';
 import GameStats from '../UI/GameStats';
 import ControlPanel from '../UI/ControlPanel';
 import MoveHistory from '../UI/MoveHistory';
+import MoveNavButtons from '../UI/MoveNavButtons';
 import RulesContent from '../UI/RulesContent';
 import { useGameStore } from '../../store/gameStore';
 import { useCaptureSteps } from '../Board/useCaptureSteps';
@@ -60,7 +61,7 @@ export default function GameScreen() {
   const [showMobileActions, setShowMobileActions] = useState(false);
   const [showSurrenderConfirm, setShowSurrenderConfirm] = useState(false);
   const [showRulesModal, setShowRulesModal] = useState(false);
-  const { undo, currentNode } = useGameStore();
+  const { undo, currentNode, gameTree, navigateToNode } = useGameStore();
   const { selectRing, handleCapture, selectedRingId, highlightedCaptures, availableCaptureChains } = useGameStore();
   const captureSteps = useCaptureSteps(availableCaptureChains);
   // Stepping through a multi-jump capture in the move list: show the position
@@ -328,6 +329,8 @@ export default function GameScreen() {
               )}
             </div>
           )}
+          {/* ⏮ ◀ ▶ ⏭ (mobile) */}
+          <MoveNavButtons root={gameTree} current={currentNode} navigate={navigateToNode} />
         </div>
 
         {/* Empty right area to balance layout identical to online chat panel implicitly */}

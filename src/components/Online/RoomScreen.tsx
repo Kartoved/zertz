@@ -18,6 +18,7 @@ import { nodeDepth, mainLineNodeAtDepth } from '../../utils/gameTreeUtils';
 import PlayerProfileModal from '../Auth/PlayerProfileModal';
 import RulesContent from '../UI/RulesContent';
 import OnlineMoveHistory from '../UI/OnlineMoveHistory';
+import MoveNavButtons from '../UI/MoveNavButtons';
 import OpeningExplorerPanel from './OpeningExplorerPanel';
 import { getWinTypeLabel, useI18n } from '../../i18n';
 import { formatTimeControl } from '../../utils/timeControl';
@@ -86,6 +87,7 @@ export function RoomScreen() {
     availableCaptureChains,
     sendMessage,
     currentNode,
+    navigateToNode,
     setPlayerName,
     reset,
     rated,
@@ -1165,6 +1167,12 @@ export function RoomScreen() {
           {mobileYouStrip}
           {/* Marble picker (mobile only, conditional) */}
           {mobileMarblePicker}
+          {/* ⏮ ◀ ▶ ⏭ (mobile only) — the same line the move strip shows */}
+          <MoveNavButtons
+            root={isAnalyzing && analysisGameTree ? analysisGameTree : gameTree}
+            current={activeNode}
+            navigate={isAnalyzing ? analysisNavigateToNode : navigateToNode}
+          />
         </div>
 
         {mobileTab === 'chat' && (
