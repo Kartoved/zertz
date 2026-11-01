@@ -42,13 +42,9 @@ cd /opt/zertz
 
 ```bash
 cat > .env << 'EOF'
-PGHOST=db
-PGPORT=5432
-PGDATABASE=zertz
-PGUSER=zertz
-PGPASSWORD=change_me_to_a_strong_secret
-PORT=5050
+DB_PASSWORD=change_me_to_a_strong_secret
 JWT_SECRET=change_me_to_a_long_random_string
+APP_URL=https://YOUR_DOMAIN
 EOF
 ```
 
@@ -56,7 +52,7 @@ EOF
 
 ```bash
 docker compose up -d          # поднимает web + db
-docker compose ps             # оба контейнера должны быть healthy
+docker compose ps             # web должен быть запущен, db — healthy
 docker compose logs -f web    # логи приложения
 ```
 
@@ -64,17 +60,19 @@ docker compose logs -f web    # логи приложения
 
 > ⏰ **Таймзона.** Контейнеры работают в **UTC** (переменная `TZ` не задаётся). На это завязана логика часов: все `TIMESTAMP`-колонки — UTC, `server/db.js` форсит node-postgres читать их как UTC (`types.setTypeParser(1114, …)`). Не меняй таймзону контейнеров — иначе таймеры блиц-партий «сгорят» из-за смещения.
 
-Игра доступна на `http://YOUR_SERVER_IP:5050`.
+Приложение доступно только на самом сервере: `http://127.0.0.1:5050`. В текущем Compose порты приложения (5050) и PostgreSQL (5432) привязаны к loopback. Для публичного доступа настрой Nginx и HTTPS (шаг 6).
+
+Compose передаёт `DB_PASSWORD` обоим контейнерам как пароль PostgreSQL; отдельный `PGPASSWORD` в `.env` его не заменяет. Укажи пароль до первого запуска: изменение переменной само по себе не меняет пароль в уже существующем томе БД.
 
 ### 5. Обновление
 
 ```bash
 cd /opt/zertz
-git pull
+git pull --ff-only
 docker compose up -d --build      # пересобирает web-образ и перезапускает
 ```
 
-### 6. SSL через Nginx (опционально)
+### 6. Публичный доступ через Nginx и HTTPS
 
 ```bash
 sudo apt install -y nginx certbot python3-certbot-nginx

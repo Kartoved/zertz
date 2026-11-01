@@ -1,5 +1,14 @@
 # Building the ZERTZ bot: lessons from Quantum Battle
 
+## ZERTZ implementation status — 2026-11-01
+
+- Shipped in v0.21.0: Novice (`safe-random`), Amateur (`greedy`), and bot-vs-bot viewing. The worker uses the same bot specs as the match runner; finished site games are stored through `/api/bot-games` and exported by `server/scripts/exportBotGames.js`.
+- Present: `scripts/match.ts`, `book.ts`, `gamestats.ts`, paired opening matches, per-bot random streams, opening books for 37/48/61, and ZEN game recording. `match.ts --record` defaults to `../zertz-matches`.
+- Present: `src/ai/fast/{board,state,rules}.ts` and production-engine parity tests. This is the flat rules engine, not yet a search bot.
+- Still pending: the Strong level, fast search, and the additional diagnostic tools listed below (`blunders`, `coverage`, `replay`, `nodes`).
+
+The sections below describe lessons and target tools from Quantum Battle. Its Elo and speed measurements are not ZERTZ results; example specs such as `fast-medium:forcing=8` are not implemented in ZERTZ yet.
+
 Quantum Battle (`C:\Users\karto\Desktop\quantum battle`) started as a fork of this
 repo and grew a strong bot over September–October 2026. The two games share the
 board (hex rings/hexes, free-edge removal, compulsory chained captures), so most

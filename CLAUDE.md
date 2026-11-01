@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What is this project
 
-Browser implementation of the ZERTZ board game (abstract strategy, GIPF Project). Supports local hot-seat, online multiplayer, and lobby modes. PWA-ready. Bot (vs-AI) mode is present in the codebase but disabled in the UI (marked "coming soon").
+Browser implementation of the ZERTZ board game (abstract strategy, GIPF Project). Supports local hot-seat, online multiplayer, lobby, arena tournaments, and bot modes. PWA-ready. Since v0.21.0, the UI offers Novice (`safe-random`), Amateur (`greedy`), and bot-vs-bot viewing; Strong is not implemented yet.
 
 ## Commands
 
@@ -38,7 +38,7 @@ docker compose up -d db   # postgres on 5432 (db service only — see note below
 
 Environment: copy `.env.example` → `.env`, set `JWT_SECRET`. Backend connects to Postgres via `DATABASE_URL` or individual `PG*` env vars.
 
-Unit tests live in `src/game/GameEngine.test.ts` (Vitest). Playwright is installed but e2e test files haven't been written.
+Vitest discovers tests under `src/`, `shared/`, and `server/` (see `vitest.config.ts`): game rules, notation, replay parity, bots, animations, analysis, and server helpers. Playwright is installed; there is no dedicated e2e suite.
 
 ## Architecture overview
 
@@ -50,8 +50,9 @@ Unit tests live in `src/game/GameEngine.test.ts` (Vitest). Playwright is install
 - `GameEngine.ts` — state machine: `placeMarble` → `removeRing` → `executeCapture` → win check; handles mandatory captures and isolation auto-capture
 - `GameEngine.test.ts` — Vitest unit tests for the engine
 
-**AI** (`src/ai/`) — bot opponent, runs in a Web Worker. Being rebuilt on the Quantum Battle approach (`docs/BOT_LESSONS_FROM_QUANTUM.md`): measuring stand first, then a flat engine and search. Tune on the **48** board.
-- `minimax.ts` — the shipped bot: full-width minimax, only `easy` (1 ply) finishes on 48/61
+**AI** (`src/ai/`) — bot opponent, runs in a Web Worker. Following the Quantum Battle approach (`docs/BOT_LESSONS_FROM_QUANTUM.md`): the measuring stand and flat rules engine are present; the strong search is still to come. Tune on the **48** board.
+- `minimax.ts` — legacy full-width minimax, retained as the `minimax-easy` comparison bot; not the implementation of the site's Amateur level
+- `fast/board.ts`, `state.ts`, `rules.ts` — typed-array geometry, state and rules, checked against the production engine by `fast/parity.test.ts`; no search implementation yet
 - `evaluate.ts` — position evaluation heuristic
 - `worker.ts` — Web Worker wrapper (keeps UI responsive during search)
 - `apply.ts` — `BotMove`, `applyBotMove` (the UI's own move path), `generateAllMoves` (every legal move; the removable set is computed once — placing on R only takes R out of it), `moveKey`/`moveFromKey`
