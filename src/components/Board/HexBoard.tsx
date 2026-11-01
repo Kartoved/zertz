@@ -175,6 +175,8 @@ interface HexBoardProps {
   onRingRightClick?: (ringId: string) => void;
   /** Static thumbnail mode: fills its parent, no zoom/pan, no zoom badge. */
   preview?: boolean;
+  /** Game screens allocate the board's height; keep its frame and controls inside it. */
+  fitContainer?: boolean;
   /** Position-editor mode: keep removed rings as clickable ghost slots so they
    *  can be restored, and keep full-board bounds. */
   editable?: boolean;
@@ -498,17 +500,17 @@ export default function HexBoard(props: HexBoardProps = {}) {
     return ring ? hexToPixel(ring.q, ring.r, RING_SPACING) : null;
   };
 
-  const { preview } = props;
+  const { preview, fitContainer } = props;
 
   return (
-    <div className={preview ? 'flex items-center justify-center w-full h-full' : 'flex items-center justify-center p-2 sm:p-3 md:p-4 w-full'}>
-      <div className={`relative rounded-2xl bg-[radial-gradient(circle_at_center,_#8A9AAB_0%,_#5A6978_100%)] shadow-lg overflow-hidden ${preview ? 'w-full h-full p-0' : 'w-full max-w-[1100px] p-3 sm:p-4'}`}>
+    <div className={preview ? 'flex items-center justify-center w-full h-full' : fitContainer ? 'flex items-center justify-center w-full h-full min-h-0 py-2' : 'flex items-center justify-center p-2 sm:p-3 md:p-4 w-full'}>
+      <div className={`relative rounded-2xl bg-[radial-gradient(circle_at_center,_#8A9AAB_0%,_#5A6978_100%)] shadow-lg overflow-hidden ${preview ? 'w-full h-full p-0' : fitContainer ? 'w-full h-full min-h-0 p-3 sm:p-4' : 'w-full max-w-[1100px] p-3 sm:p-4'}`}>
         <svg
           ref={svgRef}
           // Camera zoom: change viewBox, keep geometry (spacing) intact
           viewBox={`${viewX} ${viewY} ${viewWidth} ${viewHeight}`}
           preserveAspectRatio="xMidYMid meet"
-          className={preview ? 'w-full h-full' : 'w-full h-[46vh] sm:h-[56vh] md:h-[64vh] lg:h-[80vh] max-h-[760px] cursor-move'}
+          className={preview ? 'w-full h-full' : fitContainer ? 'block w-full h-full min-h-0 cursor-move' : 'w-full h-[46vh] sm:h-[56vh] md:h-[64vh] lg:h-[80vh] max-h-[760px] cursor-move'}
           style={{ touchAction: 'none' }}
           onWheel={preview ? undefined : handleWheel}
           onTouchStart={preview ? undefined : handleTouchStart}

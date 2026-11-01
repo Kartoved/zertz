@@ -5,6 +5,8 @@ import { useI18n } from '../../i18n';
 import { MarbleIcon } from '../Board/marbleStyle';
 
 interface MarbleSelectorProps {
+  /** The mobile board already displays the current action above it. */
+  compact?: boolean;
   reserve?: { white: number; gray: number; black: number };
   selectedColor?: MarbleColor | null;
   onSelect?: (color: MarbleColor | null) => void;
@@ -32,6 +34,8 @@ export default function MarbleSelector(props: MarbleSelectorProps = {}) {
   const reserveTotal = reserve.white + reserve.gray + reserve.black;
   const sourceCounts = reserveTotal > 0 ? reserve : captures;
   
+  const labels = { white: t.marbleWhite, gray: t.marbleGray, black: t.marbleBlack };
+
   const marbles: { color: MarbleColor; count: number }[] = [
     { color: 'white', count: sourceCounts.white },
     { color: 'gray', count: sourceCounts.gray },
@@ -40,27 +44,30 @@ export default function MarbleSelector(props: MarbleSelectorProps = {}) {
   
   return (
     <div className="flex flex-col gap-2">
-      <div className="text-sm font-medium text-gray-600 dark:text-gray-400">
-        {mustCapture ? t.mandatoryCapture : t.chooseMarble}
-      </div>
+      {(!props.compact || mustCapture || reserveTotal === 0) && (
+        <div className="text-sm font-medium text-gray-600 dark:text-gray-400">
+          {mustCapture ? t.mandatoryCapture : reserveTotal === 0 ? t.marbleFromCaptures : t.chooseMarble}
+        </div>
+      )}
       <div className="flex gap-2 justify-between">
         {marbles.map(({ color, count }) => (
           <button
             key={color}
+            type="button"
+            aria-label={`${labels[color]}: ${count}`}
+            aria-pressed={selectedMarbleColor === color}
             onClick={() => !isDisabled && count > 0 && selectMarbleColor(color)}
             disabled={isDisabled || count === 0}
             className={`
-              flex flex-col flex-1 items-center gap-1.5 p-2 rounded-xl transition-all
+              relative flex flex-col flex-1 min-w-0 min-h-14 items-center justify-center gap-1 p-2 rounded-xl transition-colors touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
               ${selectedMarbleColor === color 
                 ? 'bg-blue-100 dark:bg-blue-900 ring-2 ring-blue-500' 
                 : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700'}
               ${(isDisabled || count === 0) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
             `}
           >
-            <MarbleIcon color={color} size={40} />
-            <span className="text-sm font-bold dark:text-gray-300">
-              {count}
-            </span>
+            <span className="flex items-center gap-2"><MarbleIcon color={color} size={32} /><span className="text-base font-bold text-gray-800 dark:text-gray-100">{count}</span></span>
+            {selectedMarbleColor === color && <span aria-hidden="true" className="absolute top-1 right-1 text-blue-700 dark:text-blue-200 text-xs">✓</span>}
           </button>
         ))}
       </div>

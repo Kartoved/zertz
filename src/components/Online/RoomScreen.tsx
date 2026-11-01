@@ -1,3 +1,6 @@
+import BoardGuidance from '../UI/BoardGuidance';
+import { navigateWhole, useCaptureStepView } from '../../store/captureStepView';
+import { findDeepestMainLine } from '../../utils/gameTreeUtils';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useRoomStore, rebuildRoomState } from '../../store/roomStore';
@@ -12,7 +15,7 @@ import { getValidRemovableRings } from '../../game/Board';
 import { getWinType, createInitialState } from '../../game/GameEngine';
 import { stateToZip } from '../../game/zip';
 import { treeToZen } from '../../game/zen';
-import NotationButtons from '../UI/NotationButtons';
+import MoreGameActions from '../UI/MoreGameActions';
 import { GameNode } from '../../game/types';
 import { nodeDepth, mainLineNodeAtDepth } from '../../utils/gameTreeUtils';
 import PlayerProfileModal from '../Auth/PlayerProfileModal';
@@ -41,7 +44,6 @@ export function RoomScreen() {
   const [mobileTab, setMobileTab] = useState<'game' | 'chat' | 'plan'>('game');
   const [rightTab, setRightTab] = useState<'chat' | 'plan'>('chat');
   const [chatCollapsed, setChatCollapsed] = useState(false);
-  const [showMobileActions, setShowMobileActions] = useState(false);
   const [selectedPlayerId, setSelectedPlayerId] = useState<number | null>(null);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const [showSurrenderConfirm, setShowSurrenderConfirm] = useState(false);
@@ -501,8 +503,7 @@ export function RoomScreen() {
     slot: 'player1' | 'player2',
     clockMs: number | null,
     rating: number | null | undefined,
-    userId: number | null | undefined,
-    isBottom: boolean
+    userId: number | null | undefined
   ) => {
     const isActive = !boardState.winner && displayTurnPlayer === slot;
     const caps = safeCaptures[slot];
@@ -551,35 +552,12 @@ export function RoomScreen() {
             {formatClock(clockMs)}
           </div>
         )}
-        {/* Give opponent more time — only on the opponent's strip */}
-        {!isMine && canGiveTime && (
-          <button
-            type="button"
-            onClick={handleAddTime}
-            disabled={addTimeCooldown}
-            title={t.addTime}
-            className="flex-shrink-0 px-1.5 py-0.5 rounded text-[11px] font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-800 disabled:opacity-40 disabled:cursor-default"
-          >
-            ⏱ {addTimeLabel}
-          </button>
-        )}
-        {/* Action menu — only on bottom strip */}
-        {isBottom && isAuthed && (
-          <button
-            type="button"
-            onClick={() => setShowMobileActions(true)}
-            className="flex-shrink-0 px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300"
-            title="Actions"
-          >
-            ⋯
-          </button>
-        )}
       </div>
     );
   };
 
-  const mobileOpponentStrip = renderMobilePlayerStrip(topSlot, topClockMs, topRating, topUserId, false);
-  const mobileYouStrip = renderMobilePlayerStrip(bottomSlot, bottomClockMs, bottomRating, bottomUserId, true);
+  const mobileOpponentStrip = renderMobilePlayerStrip(topSlot, topClockMs, topRating, topUserId);
+  const mobileYouStrip = renderMobilePlayerStrip(bottomSlot, bottomClockMs, bottomRating, bottomUserId);
 
   // Marble picker (mobile): visible when in placement phase and acting player has agency.
   const shouldShowMobileMarblePicker = boardState.phase === 'placement' && !boardState.winner &&
@@ -587,6 +565,7 @@ export function RoomScreen() {
   const mobileMarblePicker = shouldShowMobileMarblePicker ? (
     <div className="lg:hidden p-2 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
       <MarbleSelector
+        compact
         reserve={boardState.reserve}
         selectedColor={selectedMarbleColor}
         onSelect={isAnalyzing ? analysisSelectMarbleColor : selectMarbleColor}
@@ -595,6 +574,27 @@ export function RoomScreen() {
         currentPlayer={boardState.currentPlayer}
         stateForCaptures={boardState}
       />
+    </div>
+  ) : null;
+
+  const liveActions = !state.winner && !isSpectator && !isAnalyzing ? (
+    <div className={`grid gap-2 ${canGiveTime ? 'grid-cols-3 lg:grid-cols-2' : 'grid-cols-2'}`}>
+      <button type="button" onClick={() => sendMessage('[UNDO_REQUEST]')} disabled={!canUndoOwnLastMove()}
+        className="flex-1 min-h-11 px-3 py-2 text-sm rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed">
+        ↶ {t.undo}
+      </button>
+      {canGiveTime && <button type="button" onClick={handleAddTime} disabled={addTimeCooldown} title={t.addTime} aria-label={t.addTime}
+        className="flex-1 min-h-11 px-3 py-2 text-sm rounded-lg bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-800 disabled:opacity-40 disabled:cursor-default">
+        ⏱ {addTimeLabel}
+      </button>}
+      <button type="button" onClick={() => setShowSurrenderConfirm(true)}
+        className={`min-h-11 px-2 py-2 text-sm rounded-lg bg-red-500 hover:bg-red-600 text-white ${canGiveTime ? 'lg:col-span-2' : ''}`}>
+        🏳️ {t.surrender}
+      </button>
+      {isAuthed && isCorrespondence && <button type="button" onClick={enterAnalysis}
+        className="col-span-full min-h-11 px-3 py-2 text-sm rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-amber-900/70">
+        🔬 {t.analysis}
+      </button>}
     </div>
   ) : null;
 
@@ -702,9 +702,9 @@ export function RoomScreen() {
         </div>
       )}
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 shadow-sm p-3 md:p-4">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 md:gap-4">
+      <header className="relative z-50 shrink-0 bg-white dark:bg-gray-800 shadow-sm p-3 md:p-4">
+        <div className="max-w-7xl mx-auto grid grid-cols-[minmax(0,1fr)_auto_auto] lg:grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2">
+          <div className="flex flex-wrap min-w-0 items-center gap-2 md:gap-4">
             <button
               type="button"
               onClick={() => setShowMobileHeaderMenu((prev) => !prev)}
@@ -728,7 +728,7 @@ export function RoomScreen() {
               </button>
             )}
             <h1 className="text-lg md:text-xl font-bold text-gray-800 dark:text-gray-200">
-              ZÈRTZ Online
+              ZÈRTZ<span className="hidden sm:inline"> Online</span>
             </h1>
             <span
               title={t.timeControl}
@@ -738,29 +738,17 @@ export function RoomScreen() {
             </span>
           </div>
 
-          <div className="hidden md:block flex-1 min-w-[220px] md:mx-3">
+          <div className="hidden md:block min-w-0 order-last col-span-3 lg:order-none lg:col-span-1">
             <OnlineMoveHistory />
           </div>
           
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden md:flex col-start-2 lg:col-start-3 items-center gap-2">
             <button
               onClick={() => setShowRulesModal(true)}
               className="px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
             >
               📘 {t.roomRules}
             </button>
-            <button
-              onClick={copyLink}
-              className="px-3 py-1.5 text-sm bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
-            >
-              {copied ? t.copied : `🔗 ${t.copyRoomLink}`}
-            </button>
-            <NotationButtons
-              getZip={getZip}
-              getZen={getZen}
-              className="contents"
-              buttonClassName="px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
-            />
             <button
               onClick={toggleDarkMode}
               className="px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
@@ -769,11 +757,23 @@ export function RoomScreen() {
               {isDarkMode ? '☀️' : '🌙'}
             </button>
           </div>
+          <MoreGameActions getZip={getZip} getZen={getZen}>
+            <button type="button" onClick={copyLink}
+              className="w-full min-h-11 px-3 py-2 text-left rounded-lg text-sm text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700">
+              {copied ? t.copied : `🔗 ${t.copyRoomLink}`}
+            </button>
+            {isAuthed && <SaveToStudy state={boardState} getGame={getStudyGame}
+              className="w-full min-h-11 px-3 py-2 text-left rounded-lg text-sm text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700" />}
+            {canCancel && <button type="button" onClick={() => cancelGame()}
+              className="w-full min-h-11 px-3 py-2 text-left rounded-lg text-sm text-orange-700 dark:text-orange-300 hover:bg-orange-50 dark:hover:bg-gray-700">
+              ✕ {t.cancelGame}
+            </button>}
+          </MoreGameActions>
         </div>
       </header>
 
       {/* Mobile move history strip — mirrors the desktop header version, sits just under the header. */}
-      <div className="md:hidden bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-2 py-1 overflow-x-auto">
+      <div className="md:hidden shrink-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-2 py-1 overflow-x-auto">
         <OnlineMoveHistory />
       </div>
 
@@ -832,9 +832,9 @@ export function RoomScreen() {
       )}
 
       {/* Main content */}
-      <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-3 md:gap-4 p-2 md:p-4 max-w-7xl mx-auto w-full pb-28 sm:pb-24 lg:pb-4 overflow-y-auto lg:overflow-hidden">
+      <div className="relative flex-1 min-h-0 flex flex-col lg:flex-row gap-3 md:gap-4 p-2 md:p-4 max-w-7xl mx-auto w-full overflow-y-auto lg:overflow-hidden">
         {/* Left panel - Players (desktop only — mobile uses compact strips around the board) */}
-        <div className="hidden lg:flex lg:w-64 lg:flex-col gap-2 lg:gap-4 min-w-0">
+        <div className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col gap-2 lg:gap-4 min-w-0 overflow-y-auto p-1">
           {/* Player 1 */}
           <div className={`p-2 lg:p-3 rounded-lg ${
             displayTurnPlayer === 'player1' && !boardState.winner
@@ -848,7 +848,7 @@ export function RoomScreen() {
                   type="button"
                   disabled={!user1Id}
                   onClick={() => user1Id && setSelectedPlayerId(user1Id)}
-                  className="font-semibold text-gray-800 dark:text-gray-200 text-left hover:text-blue-600 dark:hover:text-blue-400 hover:underline disabled:no-underline disabled:cursor-default disabled:hover:text-gray-800 dark:disabled:hover:text-gray-200"
+                  className="min-w-0 truncate font-semibold text-gray-800 dark:text-gray-200 text-left hover:text-blue-600 dark:hover:text-blue-400 hover:underline disabled:no-underline disabled:cursor-default disabled:hover:text-gray-800 dark:disabled:hover:text-gray-200"
                 >
                   {safePlayerNames.player1}
                 </button>
@@ -859,11 +859,11 @@ export function RoomScreen() {
                   onBlur={(e) => handleNameEdit(1, e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
                   className="font-semibold text-gray-800 dark:text-gray-200 bg-transparent border-b border-transparent 
-                             hover:border-gray-300 focus:border-blue-500 focus:outline-none w-full"
+                             hover:border-gray-300 focus:border-blue-500 focus:outline-none w-full min-w-0"
                 />
               )}
               {user1Rating != null && (
-                <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">{user1Rating}</span>
+                <span className="shrink-0 text-xs text-blue-600 dark:text-blue-400 font-medium">{user1Rating}</span>
               )}
             </div>
             {p1ClockMs != null && (
@@ -875,17 +875,7 @@ export function RoomScreen() {
                 }`}>
                   {formatClock(p1ClockMs)}
                 </span>
-                {myPlayer !== 1 && canGiveTime && (
-                  <button
-                    type="button"
-                    onClick={handleAddTime}
-                    disabled={addTimeCooldown}
-                    title={t.addTime}
-                    className="px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-800 disabled:opacity-40 disabled:cursor-default"
-                  >
-                    ⏱ {addTimeLabel}
-                  </button>
-                )}
+
               </div>
             )}
             {ratingDelta && state.winner && rated && (
@@ -922,7 +912,7 @@ export function RoomScreen() {
                   type="button"
                   disabled={!user2Id}
                   onClick={() => user2Id && setSelectedPlayerId(user2Id)}
-                  className="font-semibold text-gray-800 dark:text-gray-200 text-left hover:text-blue-600 dark:hover:text-blue-400 hover:underline disabled:no-underline disabled:cursor-default disabled:hover:text-gray-800 dark:disabled:hover:text-gray-200"
+                  className="min-w-0 truncate font-semibold text-gray-800 dark:text-gray-200 text-left hover:text-blue-600 dark:hover:text-blue-400 hover:underline disabled:no-underline disabled:cursor-default disabled:hover:text-gray-800 dark:disabled:hover:text-gray-200"
                 >
                   {safePlayerNames.player2}
                 </button>
@@ -933,11 +923,11 @@ export function RoomScreen() {
                   onBlur={(e) => handleNameEdit(2, e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
                   className="font-semibold text-gray-800 dark:text-gray-200 bg-transparent border-b border-transparent 
-                             hover:border-gray-300 focus:border-blue-500 focus:outline-none w-full"
+                             hover:border-gray-300 focus:border-blue-500 focus:outline-none w-full min-w-0"
                 />
               )}
               {user2Rating != null && (
-                <span className="text-xs text-blue-600 dark:text-blue-400 font-medium">{user2Rating}</span>
+                <span className="shrink-0 text-xs text-blue-600 dark:text-blue-400 font-medium">{user2Rating}</span>
               )}
             </div>
             {p2ClockMs != null && (
@@ -949,17 +939,7 @@ export function RoomScreen() {
                 }`}>
                   {formatClock(p2ClockMs)}
                 </span>
-                {myPlayer !== 2 && canGiveTime && (
-                  <button
-                    type="button"
-                    onClick={handleAddTime}
-                    disabled={addTimeCooldown}
-                    title={t.addTime}
-                    className="px-1.5 py-0.5 rounded text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-800 disabled:opacity-40 disabled:cursor-default"
-                  >
-                    ⏱ {addTimeLabel}
-                  </button>
-                )}
+
               </div>
             )}
             {ratingDelta && state.winner && rated && (
@@ -993,7 +973,7 @@ export function RoomScreen() {
           {/* Standalone analysis card — shown only when there's no live action panel
               to host the Analyze button (spectators, finished games, or when in
               analysis mode itself which renders the full panel here). */}
-          {isAuthed && (isAnalyzing || state.winner || isSpectator) && (
+          {isAuthed && isCorrespondence && (isAnalyzing || state.winner || isSpectator) && (
             <div className="col-span-1 sm:col-span-2 lg:col-span-1 p-3 bg-white dark:bg-gray-800 rounded-lg space-y-2">
               {isAnalyzing && (
                 <div className="px-2 py-1.5 rounded-md bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-semibold text-center">
@@ -1071,61 +1051,18 @@ export function RoomScreen() {
                   stateForCaptures={state}
                 />
               )}
-              <div className={state.phase === 'placement' ? 'mt-3' : ''}>
-                <div className="flex gap-2 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={() => sendMessage('[UNDO_REQUEST]')}
-                    disabled={!canUndoOwnLastMove()}
-                    className="flex-1 px-3 py-1.5 text-sm rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    ↶ {t.undoMove}
-                  </button>
-                  {canCancel ? (
-                    <button
-                      type="button"
-                      onClick={() => cancelGame()}
-                      className="flex-1 px-3 py-1.5 text-sm rounded-lg bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 hover:bg-orange-200 dark:hover:bg-orange-900/70 transition-colors"
-                    >
-                      ✕ {t.cancelGame}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setShowSurrenderConfirm(true)}
-                      className="flex-1 px-3 py-1.5 text-sm rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100 border border-black hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
-                    >
-                      🏳️ {t.surrender}
-                    </button>
-                  )}
-                </div>
-                {isAuthed && (
-                  <button
-                    type="button"
-                    onClick={enterAnalysis}
-                    className="mt-2 w-full px-3 py-1.5 text-sm rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-amber-900/70 transition-colors"
-                  >
-                    🔬 {t.analysis}
-                  </button>
-                )}
-              </div>
+              <div className={state.phase === 'placement' ? 'mt-3' : ''}>{liveActions}</div>
             </div>
           )}
 
         </div>
 
         {/* Center - Board (mobile: framed by compact strips; desktop: just the board) */}
-        <div className={`flex-1 min-h-0 min-h-[240px] sm:min-h-[320px] md:min-h-[400px] ${mobileTab === 'chat' ? 'hidden lg:flex' : 'flex flex-col'}`}>
+        <div className={`flex-1 min-w-0 lg:min-h-0 flex-col [&>*]:shrink-0 ${mobileTab !== 'game' ? 'hidden lg:flex' : 'flex'}`}>
           {/* Spectator badge (mobile) */}
           {isSpectator && (
             <div className="lg:hidden mx-3 mt-1 px-2 py-1 bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 rounded text-center text-xs text-yellow-700 dark:text-yellow-300 font-medium">
               👁 {t.youAreSpectator}
-            </div>
-          )}
-          {/* Analysis badge (mobile) */}
-          {isAnalyzing && (
-            <div className="lg:hidden mx-3 mt-1 px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-semibold text-center">
-              🔬 {t.analysisMode}
             </div>
           )}
           {/* Game result (replaces the old blocking winner popup) */}
@@ -1147,26 +1084,50 @@ export function RoomScreen() {
               <span className="font-mono font-bold">{formatClock(firstMoveMsLeft)}</span>
             </div>
           )}
+          <BoardGuidance
+            state={boardState}
+            selectedColor={selectedMarbleColor}
+            continuingCapture={captureSteps.path.length > 0}
+            history={!isAnalyzing && (currentNode.id !== findDeepestMainLine(gameTree).id || !!subStep)}
+            analysis={isAnalyzing}
+            waiting={pendingMove ? t.confirmSendMove.replace('{move}', pendingMove.notation) : isSpectator ? t.youAreSpectator : !isMyTurn ? t.opponentTurn : undefined}
+            onReturn={() => {
+              if (isAnalyzing) exitAnalysis();
+              const latest = findDeepestMainLine(gameTree);
+              if (latest.id === currentNode.id) useCaptureStepView.getState().show(null, null);
+              else navigateWhole(latest, navigateToNode);
+            }}
+          />
           {/* Opponent strip (mobile only) */}
           {mobileOpponentStrip}
           {/* Board */}
-          <div className="flex-1 min-h-0 flex items-center justify-center overflow-hidden">
-            <HexBoard
-              state={subStepBase ?? boardState}
-              onRingClick={subStepBase ? noop : handleRingClick}
-              selectedRingId={subStep && subStepBase ? subStep.jumps[subStep.step - 1].to : captureSteps.position ?? selectedRingId}
-              highlightedCaptures={subStepBase ? [] : availableCaptureChains.length ? captureSteps.nextJumps : highlightedCaptures}
-              capturePath={subStep && subStepBase ? subStep.jumps.slice(0, subStep.step) : captureSteps.path}
-              validRemovableRings={subStepBase ? [] : validRemovableRings}
-              drawable
-              lastMove={activeNode?.move}
-              fadeLastMoveTrace={activeNode.children.length === 0}
-            />
+          <div className="relative flex-1 min-h-[min(85vw,300px)] lg:min-h-0">
+            <div className="absolute inset-0">
+              <HexBoard
+                fitContainer
+                state={subStepBase ?? boardState}
+                onRingClick={subStepBase ? noop : handleRingClick}
+                selectedRingId={subStep && subStepBase ? subStep.jumps[subStep.step - 1].to : captureSteps.position ?? selectedRingId}
+                highlightedCaptures={subStepBase ? [] : availableCaptureChains.length ? captureSteps.nextJumps : highlightedCaptures}
+                capturePath={subStep && subStepBase ? subStep.jumps.slice(0, subStep.step) : captureSteps.path}
+                validRemovableRings={subStepBase ? [] : validRemovableRings}
+                drawable
+                lastMove={activeNode?.move}
+                fadeLastMoveTrace={activeNode.children.length === 0}
+              />
+            </div>
           </div>
           {/* You strip (mobile only) */}
           {mobileYouStrip}
           {/* Marble picker (mobile only, conditional) */}
           {mobileMarblePicker}
+          {liveActions && <div className="lg:hidden p-2 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">{liveActions}</div>}
+          {isAnalyzing && analysisCurrentNode?.parent && <div className="lg:hidden p-2 bg-white dark:bg-gray-800">
+            <button type="button" onClick={() => analysisCurrentNode.parent && analysisNavigateToNode(analysisCurrentNode.parent)}
+              className="w-full min-h-11 px-3 py-2 text-sm rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200">
+              ↶ {t.undoMove}
+            </button>
+          </div>}
           {/* ⏮ ◀ ▶ ⏭ (mobile only) — the same line the move strip shows */}
           <MoveNavButtons
             root={isAnalyzing && analysisGameTree ? analysisGameTree : gameTree}
@@ -1176,7 +1137,7 @@ export function RoomScreen() {
         </div>
 
         {mobileTab === 'chat' && (
-          <div className="lg:hidden fixed inset-x-0 z-10 flex flex-col p-2" style={{ top: '56px', bottom: '60px' }}>
+          <div className="lg:hidden absolute inset-0 z-10 flex flex-col p-2">
             <div className="flex-1 min-h-0 bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden">
               <ChatPanel />
             </div>
@@ -1184,7 +1145,7 @@ export function RoomScreen() {
         )}
 
         {mobileTab === 'plan' && planTabAvailable && (
-          <div className="lg:hidden fixed inset-x-0 z-10 flex flex-col p-2" style={{ top: '56px', bottom: '60px' }}>
+          <div className="lg:hidden absolute inset-0 z-10 flex flex-col p-2">
             <div className="flex-1 min-h-0 bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden flex flex-col">
               <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-200">
                 {t.conditionalPremoves}
@@ -1195,7 +1156,7 @@ export function RoomScreen() {
         )}
 
         {/* Right panel - Chat / Plan tabs (desktop, collapsible) */}
-        <div className={`hidden lg:flex min-h-0 flex-col transition-all duration-300 ${
+        <div className={`hidden lg:flex shrink-0 min-h-0 flex-col transition-all duration-300 ${
           chatCollapsed ? 'lg:w-12' : 'lg:w-80'
         }`}>
           <button
@@ -1248,7 +1209,7 @@ export function RoomScreen() {
         </div>
       </div>
 
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+      <div className="lg:hidden shrink-0 z-40 px-3 pt-1 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
         <div className={`grid ${planTabAvailable ? 'grid-cols-3' : 'grid-cols-2'} bg-white dark:bg-gray-800 rounded-xl p-1 shadow-lg border border-gray-200 dark:border-gray-700`}>
           <button
             type="button"
@@ -1287,80 +1248,6 @@ export function RoomScreen() {
           </button>
         </div>
       </div>
-
-      {/* Mobile actions sheet — Undo / Analysis / Cancel / Resign */}
-      {showMobileActions && (
-        <div className="lg:hidden fixed inset-0 bg-black/50 z-[60] flex items-end" onClick={() => setShowMobileActions(false)}>
-          <div className="bg-white dark:bg-gray-800 w-full rounded-t-2xl shadow-2xl p-3 space-y-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
-            {isAnalyzing ? (
-              <>
-                {analysisCurrentNode && analysisStartNodeId && analysisCurrentNode.id !== analysisStartNodeId && (
-                  <button
-                    type="button"
-                    onClick={() => { analysisCurrentNode.parent && analysisNavigateToNode(analysisCurrentNode.parent); setShowMobileActions(false); }}
-                    className="w-full px-3 py-2.5 text-sm rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600"
-                  >
-                    ↶ {t.undoMove}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => { exitAnalysis(); setShowMobileActions(false); }}
-                  className="w-full px-3 py-2.5 text-sm font-semibold rounded-lg bg-blue-500 hover:bg-blue-600 text-white"
-                >
-                  ← {t.exitAnalysis}
-                </button>
-              </>
-            ) : (
-              <>
-                {!isSpectator && !state.winner && (
-                  <button
-                    type="button"
-                    onClick={() => { sendMessage('[UNDO_REQUEST]'); setShowMobileActions(false); }}
-                    disabled={!canUndoOwnLastMove()}
-                    className="w-full px-3 py-2.5 text-sm rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    ↶ {t.undoMove}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => { enterAnalysis(); setShowMobileActions(false); }}
-                  className="w-full px-3 py-2.5 text-sm rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-amber-900/70"
-                >
-                  🔬 {t.analysis}
-                </button>
-                <SaveToStudy state={boardState} getGame={getStudyGame} className="w-full px-3 py-2.5 text-sm rounded-lg bg-indigo-100 dark:bg-indigo-900/40 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-200 dark:hover:bg-indigo-900/70" />
-                {canCancel && (
-                  <button
-                    type="button"
-                    onClick={() => { cancelGame(); setShowMobileActions(false); }}
-                    className="w-full px-3 py-2.5 text-sm rounded-lg bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 hover:bg-orange-200 dark:hover:bg-orange-900/70"
-                  >
-                    ✕ {t.cancelGame}
-                  </button>
-                )}
-                {!isSpectator && !state.winner && !canCancel && (
-                  <button
-                    type="button"
-                    onClick={() => { setShowMobileActions(false); setShowSurrenderConfirm(true); }}
-                    className="w-full px-3 py-2.5 text-sm rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100 border border-black hover:bg-gray-300 dark:hover:bg-gray-600"
-                  >
-                    🏳️ {t.surrender}
-                  </button>
-                )}
-              </>
-            )}
-            <button
-              type="button"
-              onClick={() => setShowMobileActions(false)}
-              className="w-full px-3 py-2 text-sm rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400"
-            >
-              {t.cancel || 'Cancel'}
-            </button>
-          </div>
-        </div>
-      )}
 
       {showSurrenderConfirm && (
         <div className="fixed inset-0 bg-black/50 z-[70] flex items-center justify-center p-4">
