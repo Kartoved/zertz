@@ -22,7 +22,6 @@ import tournamentsRouter from './routes/tournaments.js';
 import botGamesRouter from './routes/botGames.js';
 import {
   authLimiter,
-  chatLimiter,
   moveLimiter,
   createRoomLimiter,
 } from './middleware/rateLimits.js';
@@ -47,7 +46,7 @@ app.use('/api/follows', followsRouter);
 app.use('/api/challenges', challengesRouter);
 app.use('/api/matchmake', matchmakingRouter);
 app.use('/api/rooms', roomsRouter);          // per-route limiters applied inside
-app.use('/api/global-chat', chatLimiter, chatRouter);
+app.use('/api/global-chat', chatRouter);
 app.use('/api/games', gamesRouter);
 app.use('/api/push', pushRouter);
 app.use('/api/lobby', createRoomLimiter, lobbyRouter);

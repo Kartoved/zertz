@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { pool } from '../db.js';
 import { authRequired } from '../middleware/auth.js';
+import { chatLimiter } from '../middleware/rateLimits.js';
 
 const router = Router();
 const PAGE_SIZE = 50;
@@ -20,7 +21,7 @@ router.get('/', async (req, res) => {
         `SELECT id, user_id, username, message, created_at
            FROM global_chat_messages
           WHERE id > $1
-          ORDER BY created_at ASC`,
+          ORDER BY id ASC`,
         [after]
       );
       res.json({
@@ -80,7 +81,7 @@ function toDto(row) {
 }
 
 // Send global chat message (auth only)
-router.post('/', authRequired, async (req, res) => {
+router.post('/', chatLimiter, authRequired, async (req, res) => {
   const { message } = req.body;
   const userId = req.user.id;
 

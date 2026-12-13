@@ -1,13 +1,14 @@
 import { useState, useRef, useEffect } from 'react';
+import { Loader2, SendHorizontal } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import { useAuthStore } from '../../store/authStore';
 import {
   getGlobalChatMessages,
   getGlobalChatMessagesBefore,
   sendGlobalChatMessage,
+  GlobalChatError,
   GlobalChatMessage,
 } from '../../db/globalChatApi';
-import { getPlayerStats, PlayerStats } from '../../db/authApi';
 import PlayerProfileModal from '../Auth/PlayerProfileModal';
 import { tryRenderSystemBody, isSystemActor } from './SystemMessageCard';
 
@@ -23,20 +24,10 @@ export default function GlobalChat() {
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
-  const [stats, setStats] = useState<PlayerStats>({ total: 0, online: 0 });
+  const [isSending, setIsSending] = useState(false);
+  const [sendError, setSendError] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      const s = await getPlayerStats();
-      if (!cancelled) setStats(s);
-    };
-    load();
-    const interval = setInterval(load, 30000);
-    return () => { cancelled = true; clearInterval(interval); };
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,20 +51,33 @@ export default function GlobalChat() {
   }, []);
 
   useEffect(() => {
-    const interval = setInterval(async () => {
+    let cancelled = false;
+    let timeout: ReturnType<typeof setTimeout>;
+
+    const poll = async () => {
       try {
         const page = await getGlobalChatMessages(lastMessageId || undefined);
         const msgs = Array.isArray(page?.messages) ? page.messages : [];
-        if (msgs.length > 0) {
-          setMessages((prev) => [...prev, ...msgs].slice(-MAX_STORED_MESSAGES));
+        if (!cancelled && msgs.length > 0) {
+          setMessages((prev) => {
+            const knownIds = new Set(prev.map(msg => msg.id));
+            const newMessages = msgs.filter(msg => !knownIds.has(msg.id));
+            return [...prev, ...newMessages].slice(-MAX_STORED_MESSAGES);
+          });
           setLastMessageId(msgs[msgs.length - 1].id);
         }
       } catch {
-        // ignore polling errors
+        // Keep the current messages and retry after the next delay.
+      } finally {
+        if (!cancelled) timeout = setTimeout(poll, 2000);
       }
-    }, 2000);
+    };
 
-    return () => clearInterval(interval);
+    timeout = setTimeout(poll, 2000);
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
   }, [lastMessageId]);
 
   const handleLoadMore = async () => {
@@ -109,18 +113,26 @@ export default function GlobalChat() {
     return () => cancelAnimationFrame(raf);
   }, [messages]);
 
-  const handleSend = () => {
-    if (!isAuthed || !text.trim()) return;
+  const handleSend = async () => {
+    if (!isAuthed || !text.trim() || isSending) return;
     const payload = text.trim();
-    sendGlobalChatMessage(payload)
-      .then((msg) => {
-        setMessages((prev) => [...prev, msg].slice(-MAX_STORED_MESSAGES));
-        setLastMessageId(msg.id);
-        setText('');
-      })
-      .catch(() => {
-        // ignore send errors
+    setIsSending(true);
+    setSendError('');
+    try {
+      const msg = await sendGlobalChatMessage(payload);
+      setMessages((prev) => {
+        if (prev.some(existing => existing.id === msg.id)) return prev;
+        return [...prev, msg].slice(-MAX_STORED_MESSAGES);
       });
+      setLastMessageId(current => Math.max(current, msg.id));
+      setText('');
+    } catch (err) {
+      setSendError(err instanceof GlobalChatError && err.status === 429
+        ? t.chatRateLimitError
+        : t.chatSendError);
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -142,19 +154,11 @@ export default function GlobalChat() {
 
   return (
     <>
-    <div className="flex flex-col h-full bg-white dark:bg-gray-800 rounded-2xl shadow-md overflow-hidden">
-      <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between gap-2">
+    <div className="flex flex-col h-full bg-white dark:bg-gray-800 overflow-hidden">
+      <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
         <h3 className="font-bold text-gray-800 dark:text-gray-200 text-sm uppercase tracking-wide">
           {t.globalChat}
         </h3>
-        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400" title={`${t.playersOnline}: ${stats.online} / ${t.playersTotal}: ${stats.total}`}>
-          <span className="inline-flex items-center gap-1">
-            <span className="inline-block w-2 h-2 rounded-full bg-green-500 ring-2 ring-green-500/30" />
-            <span className="font-semibold text-green-600 dark:text-green-400">{stats.online}</span>
-          </span>
-          <span className="text-gray-400 dark:text-gray-600">/</span>
-          <span>{stats.total}</span>
-        </div>
       </div>
 
       <div ref={scrollContainerRef} className="flex-1 overflow-y-auto p-3 space-y-3 min-h-0">
@@ -203,7 +207,7 @@ export default function GlobalChat() {
                         {msg.username}
                       </button>
                     )}
-                    <span className="text-xs text-gray-400 dark:text-gray-500">
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
                       {formatTime(msg.createdAt)}
                     </span>
                   </div>
@@ -232,24 +236,31 @@ export default function GlobalChat() {
           <input
             type="text"
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => { setText(e.target.value); setSendError(''); }}
             onKeyDown={handleKeyDown}
             placeholder={t.messagePlaceholder}
-            disabled={!isAuthed}
-            className="flex-1 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
+            disabled={!isAuthed || isSending}
+            maxLength={500}
+            className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
                        bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200
                        focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-60 disabled:cursor-not-allowed"
           />
           <button
             onClick={handleSend}
-            disabled={!isAuthed || !text.trim()}
-            className="px-4 py-2 bg-teal-500 text-white rounded-lg text-sm font-bold
-                       hover:bg-teal-600 disabled:opacity-50 disabled:cursor-not-allowed
-                       transition-colors uppercase tracking-wide"
+            disabled={!isAuthed || !text.trim() || isSending}
+            title={t.send}
+            aria-label={t.send}
+            className="w-10 h-10 flex items-center justify-center flex-shrink-0 bg-teal-500 text-white rounded-lg
+                       hover:bg-teal-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            {t.send}
+            {isSending ? <Loader2 size={18} className="animate-spin" /> : <SendHorizontal size={18} />}
           </button>
         </div>
+        {sendError && (
+          <p role="alert" className="mt-2 text-xs text-red-500 dark:text-red-400">
+            {sendError}
+          </p>
+        )}
       </div>
     </div>
 

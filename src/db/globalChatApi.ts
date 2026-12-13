@@ -28,12 +28,28 @@ export async function getGlobalChatMessagesBefore(beforeId: number): Promise<Glo
   return response.json();
 }
 
+export class GlobalChatError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+    this.name = 'GlobalChatError';
+  }
+}
+
 export async function sendGlobalChatMessage(message: string): Promise<GlobalChatMessage> {
   const response = await fetch(`${API_BASE}/api/global-chat`, {
     method: 'POST',
     headers: authHeaders(),
     body: JSON.stringify({ message }),
   });
-  if (!response.ok) throw new Error('Failed to send global chat message');
+  if (!response.ok) {
+    let message = 'Failed to send global chat message';
+    try {
+      const data = await response.json();
+      if (typeof data.error === 'string') message = data.error;
+    } catch {
+      // Keep the default error for non-JSON responses.
+    }
+    throw new GlobalChatError(response.status, message);
+  }
   return response.json();
 }

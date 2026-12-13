@@ -105,38 +105,38 @@ export default function RoomsPanel({ onCreateGame, onPlayLocal, onPlayBot }: Roo
   return (
     <div className="flex flex-col gap-3">
       {/* Play actions: create an online game (needs auth) + local hot-seat (always available) */}
+      <button
+        type="button"
+        disabled={!user}
+        onClick={() => user && onCreateGame()}
+        className={`w-full py-3.5 px-3 rounded-xl font-bold sm:text-lg text-base transition-all shadow-md
+          ${user
+            ? 'hover:shadow-lg active:scale-95 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white'
+            : 'opacity-50 cursor-not-allowed bg-gradient-to-r from-blue-500 to-indigo-600 text-white'
+          }`}
+      >
+        + {t.createGame}
+      </button>
       <div className="flex gap-2">
         <button
           type="button"
-          disabled={!user}
-          onClick={() => user && onCreateGame()}
-          className={`flex-1 py-3.5 px-3 rounded-xl font-bold sm:text-lg text-base transition-all shadow-md
-            ${user
-              ? 'hover:shadow-lg active:scale-95 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white'
-              : 'opacity-50 cursor-not-allowed bg-gradient-to-r from-blue-500 to-indigo-600 text-white'
-            }`}
-        >
-          + {t.createGame}
-        </button>
-        <button
-          type="button"
           onClick={onPlayLocal}
-          className="flex-1 py-3.5 px-3 rounded-xl font-bold sm:text-lg text-base transition-all shadow-md
+          className="flex-1 min-w-0 py-3 px-3 rounded-xl font-semibold text-base transition-all
             bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800
             hover:bg-gray-50 dark:hover:bg-gray-700 active:scale-95"
         >
-          👥 {t.playLocal}
+          👥 {t.playLocalShort}
+        </button>
+        <button
+          type="button"
+          onClick={onPlayBot}
+          className="flex-1 min-w-0 py-3 px-3 rounded-xl font-semibold text-base transition-all
+            bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800
+            hover:bg-gray-50 dark:hover:bg-gray-700 active:scale-95"
+        >
+          🤖 {t.playVsBot}
         </button>
       </div>
-      <button
-        type="button"
-        onClick={onPlayBot}
-        className="w-full py-2.5 px-3 rounded-xl font-semibold text-base transition-all
-          bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800
-          hover:bg-gray-50 dark:hover:bg-gray-700 active:scale-95"
-      >
-        🤖 {t.playVsBot}
-      </button>
 
       {!user && (
         <p className="text-sm text-gray-500 dark:text-gray-400 text-center">

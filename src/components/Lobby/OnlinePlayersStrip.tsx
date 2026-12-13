@@ -30,7 +30,7 @@ export default function OnlinePlayersStrip() {
   }, [refresh]);
 
   return (
-    <div className="w-full bg-white dark:bg-gray-800 rounded-2xl shadow-md px-3 py-2 mb-3 flex-shrink-0">
+    <div className="w-full bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 py-2 flex-shrink-0">
       <div className="flex items-center gap-2">
         <span className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide flex-shrink-0">
           {t.onlinePlayers} ({players.length})

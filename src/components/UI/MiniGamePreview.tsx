@@ -59,21 +59,21 @@ export default function MiniGamePreview({ gameId, playerNames, moveCount, isOnli
 
       {/* Game info */}
       <div className="px-1.5 py-1 min-w-0" style={{ width: size }}>
-        <div className="text-[10px] font-semibold text-gray-700 dark:text-gray-200 truncate leading-tight">
+        <div className="text-xs font-semibold text-gray-700 dark:text-gray-200 truncate leading-tight">
           {playerNames.player1} vs {playerNames.player2}
         </div>
         <div className="flex items-center gap-1.5">
           {isMyTurn === true && (
-            <span className="text-[9px] px-1 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-300 font-semibold leading-none">
+            <span className="text-[10px] px-1 py-0.5 rounded bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 font-semibold leading-none">
               {t.yourTurn}
             </span>
           )}
           {isMyTurn === false && (
-            <span className="text-[9px] px-1 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-300 font-semibold leading-none">
+            <span className="text-[10px] px-1 py-0.5 rounded bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 font-medium leading-none">
               {t.opponentTurn}
             </span>
           )}
-          <span className="text-[9px] text-gray-400 dark:text-gray-500">
+          <span className="text-[10px] text-gray-500 dark:text-gray-400">
             {moveCount - 1} {t.moves.toLowerCase()}
           </span>
         </div>
