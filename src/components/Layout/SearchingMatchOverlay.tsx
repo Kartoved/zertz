@@ -1,6 +1,8 @@
+import { ReactNode } from 'react';
+
 interface SearchingMatchOverlayProps {
   onCancel: () => void;
-  icon: string;
+  icon: ReactNode;
   boardSize: number;
   timeControlId: string;
 }

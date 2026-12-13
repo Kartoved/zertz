@@ -5,6 +5,7 @@ import { useI18n } from '../../i18n';
 import ConfirmModal from './ConfirmModal';
 import CaptureSubSteps from './CaptureSubSteps';
 import MoveGlyphMark from './MoveGlyphMark';
+import GameWinMarker from './GameWinMarker';
 import { useStepFor, stepBack, stepForward, navigateWhole } from '../../store/captureStepView';
 
 interface MoveElementProps {
@@ -31,7 +32,7 @@ function MoveElement({ node, isCurrentMove, onNavigate, onRequestDelete, canDele
       className={`
         cursor-pointer px-1 rounded transition-colors select-none whitespace-nowrap
         ${isCurrentMove
-          ? 'bg-blue-500 text-white'
+          ? 'bg-indigo-500 text-white'
           : 'hover:bg-gray-200 dark:hover:bg-gray-700'}
       `}
     >
@@ -51,18 +52,6 @@ function MoveWithSteps(props: MoveElementProps & { boardSize: 37 | 48 | 61; step
   );
 }
 
-function winMarker(winner: string | null | undefined, winType: string | null | undefined, t: ReturnType<typeof useI18n>['t']): { symbol: string; title: string } | null {
-  if (!winner) return null;
-  if (winner === 'cancelled') return { symbol: '✕', title: t.cancelledStatus };
-  if (winType === 'white') return { symbol: '⚪', title: t.winByWhite };
-  if (winType === 'gray') return { symbol: '🔘', title: t.winByGray };
-  if (winType === 'black') return { symbol: '⚫', title: t.winByBlack };
-  if (winType === 'mixed') return { symbol: '🎨', title: t.winByMixed };
-  if (winType === 'time') return { symbol: '⏱', title: t.winByTime };
-  if (winType === 'fullBoard') return { symbol: '⬢', title: t.winByFullBoard };
-  if (winType === 'surrender') return { symbol: '🏳', title: t.surrender };
-  return { symbol: '★', title: t.gameOver || '' };
-}
 
 interface StepCtx { boardSize: 37 | 48 | 61; stepActive: boolean }
 
@@ -175,7 +164,7 @@ export default function MoveHistory() {
     stepActive: step != null,
   });
   const isAtStart = currentNode.id === 'root';
-  const marker = winMarker(state.winner, winType, t);
+  const marker = <GameWinMarker winner={state.winner} winType={winType} />;
 
   if (moves.length === 0) {
     return (
@@ -194,19 +183,12 @@ export default function MoveHistory() {
         <span
           ref={isAtStart ? activeRef : undefined}
           onClick={() => navigateTo(gameTree)}
-          className={`cursor-pointer px-1 rounded transition-colors select-none whitespace-nowrap ${isAtStart ? 'bg-blue-500 text-white' : 'hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+          className={`cursor-pointer px-1 rounded transition-colors select-none whitespace-nowrap ${isAtStart ? 'bg-indigo-500 text-white' : 'hover:bg-gray-200 dark:hover:bg-gray-700'}`}
         >
           {`0. ${t.moveStart}`}
         </span>
         {moves}
-        {marker && (
-          <span
-            title={marker.title}
-            className="px-1 select-none text-gray-700 dark:text-gray-200 font-bold"
-          >
-            {marker.symbol}
-          </span>
-        )}
+        {marker}
       </div>
       {pendingDelete && (
         <ConfirmModal

@@ -11,7 +11,27 @@ import PlayersModal from '../Auth/PlayersModal';
 import ChallengesModal from '../Auth/ChallengesModal';
 import PlayerProfileCard from '../UI/PlayerProfileCard';
 import GlobalChat from '../UI/GlobalChat';
-import { Settings, Users, Swords } from 'lucide-react';
+import {
+  Bell,
+  BookOpen,
+  Bot,
+  ChevronDown,
+  DoorOpen,
+  GraduationCap,
+  History,
+  Import,
+  Menu,
+  Moon,
+  Newspaper,
+  Settings,
+  Sparkles,
+  Sun,
+  Swords,
+  Trophy,
+  Tv,
+  Users,
+  X,
+} from 'lucide-react';
 import LoadGameModal from './LoadGameModal';
 import ImportPositionModal from './ImportPositionModal';
 import RulesModal from './RulesModal';
@@ -28,6 +48,7 @@ import LiveGamesTV from '../Lobby/LiveGamesTV';
 import { useTvGames } from '../Lobby/useTvGames';
 import OnlinePlayersStrip from '../Lobby/OnlinePlayersStrip';
 import IncomingChallengesBanner from './IncomingChallengesBanner';
+import TimeControlIcon from '../UI/TimeControlIcon';
 
 export type TimePresetId = '5+5' | '15+0' | '30+0' | '7d';
 
@@ -53,10 +74,10 @@ const LANGUAGE_BUTTONS: Array<{ code: Language; icon: React.ReactNode; label: st
 ];
 
 export const TIME_CONTROLS = [
-  { id: 'blitz', icon: '⚡', enabled: true, preset: '5+5' as TimePresetId },
-  { id: 'rapid', icon: '🏇', enabled: true, preset: '15+0' as TimePresetId },
-  { id: 'long', icon: '⏳', enabled: true, preset: '30+0' as TimePresetId },
-  { id: 'correspondence', icon: '∞', enabled: true, preset: '7d' as TimePresetId },
+  { id: 'blitz', enabled: true, preset: '5+5' as TimePresetId },
+  { id: 'rapid', enabled: true, preset: '15+0' as TimePresetId },
+  { id: 'long', enabled: true, preset: '30+0' as TimePresetId },
+  { id: 'correspondence', enabled: true, preset: '7d' as TimePresetId },
 ] as const;
 
 // Whose turn is it in an online game, from the current user's point of view.
@@ -154,32 +175,37 @@ export default function MainMenu() {
 
   const mobileMenuGroups: Array<{
     label: string;
-    items: Array<{ id: NavTab | 'studies' | 'tournaments' | 'news'; label: string; authOnly?: boolean }>;
+    items: Array<{
+      id: NavTab | 'studies' | 'tournaments' | 'news';
+      label: string;
+      icon: React.ReactNode;
+      authOnly?: boolean;
+    }>;
   }> = [
     {
       label: t.tabMainPlay,
       items: [
-        { id: 'playLocal', label: t.playLocal },
-        { id: 'playBot', label: `🤖 ${t.playVsBot}` },
-        { id: 'loadGame', label: t.loadGame },
-        { id: 'import', label: t.importPosition },
-        { id: 'challenges', label: t.challenges, authOnly: true },
-        { id: 'lobby', label: t.lobby },
+        { id: 'playLocal', label: t.playLocal, icon: <Users size={17} /> },
+        { id: 'playBot', label: t.playVsBot, icon: <Bot size={17} /> },
+        { id: 'loadGame', label: t.loadGame, icon: <History size={17} /> },
+        { id: 'import', label: t.importPosition, icon: <Import size={17} /> },
+        { id: 'challenges', label: t.challenges, icon: <Swords size={17} />, authOnly: true },
+        { id: 'lobby', label: t.lobby, icon: <DoorOpen size={17} /> },
       ],
     },
     {
       label: t.tabMainLearning,
       items: [
-        { id: 'rules', label: t.rules },
-        { id: 'studies', label: t.studies },
+        { id: 'rules', label: t.rules, icon: <BookOpen size={17} /> },
+        { id: 'studies', label: t.studies, icon: <GraduationCap size={17} /> },
       ],
     },
     {
       label: t.community,
       items: [
-        { id: 'players', label: t.players },
-        { id: 'tournaments', label: `🏆 ${t.tournaments}` },
-        { id: 'news', label: t.tabMainNews },
+        { id: 'players', label: t.players, icon: <Users size={17} /> },
+        { id: 'tournaments', label: t.tournaments, icon: <Trophy size={17} /> },
+        { id: 'news', label: t.tabMainNews, icon: <Newspaper size={17} /> },
       ],
     },
   ];
@@ -205,9 +231,9 @@ export default function MainMenu() {
   }, [currentGames, user?.username]);
 
   return (
-    <div className="h-screen h-[100dvh] overflow-hidden flex flex-col bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-900 dark:to-gray-800">
+    <div className="h-screen h-[100dvh] overflow-hidden flex flex-col bg-gray-100 dark:bg-gray-900">
       {/* ═══════ TOP NAV BAR ═══════ */}
-      <header className="bg-white dark:bg-gray-800 shadow-md px-4 py-2 flex items-center justify-between relative z-30">
+      <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200/80 dark:border-gray-700 px-4 py-2 flex items-center justify-between relative z-30">
         {/* Logo */}
         <div className="flex items-center gap-2 flex-shrink-0">
           <img src="/logo.png" alt="" className="w-8 h-8 rounded-lg flex-shrink-0" />
@@ -225,7 +251,7 @@ export default function MainMenu() {
                 hover:text-gray-900 dark:hover:text-white uppercase tracking-wide flex items-center gap-1"
             >
               {t.tabMainPlay}
-              <span className="text-[10px] opacity-70">▼</span>
+              <ChevronDown size={12} className="opacity-70" />
             </button>
             {activeDropdown === 'play' && (
               <div className="absolute top-full left-0 mt-1 w-48 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-1 z-50">
@@ -239,7 +265,7 @@ export default function MainMenu() {
                   onClick={() => { modals.handleNavTab('playBot'); setActiveDropdown(null); }}
                   className="w-full text-left px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                 >
-                  🤖 {t.playVsBot}
+                  <span className="flex items-center gap-2"><Bot size={16} />{t.playVsBot}</span>
                 </button>
                 <button
                   onClick={() => { modals.handleNavTab('loadGame'); setActiveDropdown(null); }}
@@ -266,7 +292,7 @@ export default function MainMenu() {
                 hover:text-gray-900 dark:hover:text-white uppercase tracking-wide flex items-center gap-1"
             >
               {t.tabMainLearning}
-              <span className="text-[10px] opacity-70">▼</span>
+              <ChevronDown size={12} className="opacity-70" />
             </button>
             {activeDropdown === 'learning' && (
               <div className="absolute top-full left-0 mt-1 w-48 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-1 z-50">
@@ -301,7 +327,7 @@ export default function MainMenu() {
                 hover:text-gray-900 dark:hover:text-white uppercase tracking-wide flex items-center gap-1"
             >
               {t.tabMainCommunity}
-              <span className="text-[10px] opacity-70">▼</span>
+              <ChevronDown size={12} className="opacity-70" />
             </button>
             {activeDropdown === 'community' && (
               <div className="absolute top-full left-0 mt-1 w-56 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-1 z-50">
@@ -319,7 +345,7 @@ export default function MainMenu() {
                   onClick={() => setActiveDropdown(null)}
                   className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                 >
-                  <img src="/iteracia-logo.svg" alt="" className="w-5 h-5 rounded-sm flex-shrink-0" />
+                  <img src="/iteracia-logo.png" alt="" className="w-5 h-5 rounded-sm flex-shrink-0" />
                   {t.iteraciaClub}
                 </a>
                 <a
@@ -381,7 +407,7 @@ export default function MainMenu() {
             className="lg:hidden p-2 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200"
             title={modals.showMobileMenu ? t.closeMenu : t.openMenu}
           >
-            {modals.showMobileMenu ? '✕' : '☰'}
+            {modals.showMobileMenu ? <X size={20} /> : <Menu size={20} />}
           </button>
 
           {user && (
@@ -445,13 +471,13 @@ export default function MainMenu() {
                     onClick={toggleDarkMode}
                     className="p-1.5 rounded bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
                   >
-                    {isDarkMode ? '☀️' : '🌙'}
+                    {isDarkMode ? <Sun size={17} /> : <Moon size={17} />}
                   </button>
                 </div>
                 {'Notification' in window && (
                   <div className="px-4 py-2 border-t border-gray-100 dark:border-gray-700 mt-1 flex justify-between items-center">
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      🔔 {pushEnabled ? t.pushDisable : t.pushEnable}
+                    <span className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+                      <Bell size={16} />{pushEnabled ? t.pushDisable : t.pushEnable}
                     </span>
                     <button
                       onClick={togglePush}
@@ -467,7 +493,7 @@ export default function MainMenu() {
                     onClick={() => { setActiveDropdown(null); setShowWhatsNewModal(true); }}
                     className="w-full text-left px-2 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
                   >
-                    ✨ {t.whatsNew}
+                    <span className="flex items-center gap-2"><Sparkles size={16} />{t.whatsNew}</span>
                   </button>
                 </div>
               </div>
@@ -521,7 +547,7 @@ export default function MainMenu() {
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
-              <span>📺 TV</span>
+              <span className="flex items-center gap-1.5"><Tv size={16} />TV</span>
               {tvLive.length > 0 && (
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75 animate-ping" />
@@ -549,7 +575,7 @@ export default function MainMenu() {
           <div className="space-y-4">
             {mobileMenuGroups.map(group => (
               <section key={group.label}>
-                <h2 className="px-1 mb-1.5 text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                <h2 className="px-1 mb-1.5 text-[11px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
                   {group.label}
                 </h2>
                 <div className="grid grid-cols-2 gap-2">
@@ -561,7 +587,8 @@ export default function MainMenu() {
                         onClick={() => handleMobileMenuItem(item.id)}
                         className="flex items-center w-full min-h-12 h-full text-left leading-snug px-3 py-2 rounded-lg text-sm font-semibold text-gray-700 dark:text-gray-200 bg-gray-50 dark:bg-gray-700/70 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                       >
-                        {item.label}
+                        <span className="mr-2 flex-shrink-0 text-gray-500 dark:text-gray-400">{item.icon}</span>
+                        <span>{item.label}</span>
                       </button>
                     ))}
                 </div>
@@ -587,7 +614,7 @@ export default function MainMenu() {
               onClick={() => modals.setShowMobileMenu(false)}
               className="flex min-w-0 flex-col items-center justify-center gap-1 px-2 py-2.5 rounded-lg text-[11px] leading-tight text-center font-semibold text-gray-700 dark:text-gray-200 bg-gray-50 dark:bg-gray-700/70 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             >
-              <img src="/iteracia-logo.svg" alt="" className="w-5 h-5 rounded-sm flex-shrink-0" />
+              <img src="/iteracia-logo.png" alt="" className="w-5 h-5 rounded-sm flex-shrink-0" />
               {t.iteraciaClub}
             </a>
             <a
@@ -634,7 +661,7 @@ export default function MainMenu() {
       {isSearchingMatch && (
         <SearchingMatchOverlay
           onCancel={cancelSearch}
-          icon={TIME_CONTROLS.find(t => t.id === selectedTimeControl)?.icon || '🔍'}
+          icon={<TimeControlIcon id={selectedTimeControl} size={32} />}
           timeControlId={TIME_CONTROLS.find(t => t.id === selectedTimeControl)?.id.toUpperCase() || ''}
           boardSize={selectedBoardSize}
         />
@@ -662,7 +689,7 @@ export default function MainMenu() {
           {/* Mobile: current games carousel */}
           {sortedCurrentGames.length > 0 && (
             <div className="lg:hidden mb-3">
-              <h2 className="px-1 mb-2 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+              <h2 className="px-1 mb-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
                 {t.loadCurrent} ({sortedCurrentGames.length})
               </h2>
               <div
@@ -684,11 +711,11 @@ export default function MainMenu() {
             </div>
           )}
 
-          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md p-4 sm:p-6 flex flex-col overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200/80 dark:border-gray-700 p-4 sm:p-6 flex flex-col overflow-y-auto">
             {/* Desktop: current games — wrapping grid of mini previews (your-turn first) */}
             {sortedCurrentGames.length > 0 && (
               <div className="hidden lg:block mb-4">
-                <h2 className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                <h2 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
                   {t.loadCurrent} ({sortedCurrentGames.length})
                 </h2>
                 <div className="flex flex-wrap gap-2.5">
@@ -739,7 +766,7 @@ export default function MainMenu() {
         </section>
 
         {/* RIGHT: Online players strip + global chat */}
-        <aside className={`w-full lg:w-80 lg:flex-shrink-0 flex-col min-h-0 order-3 bg-white dark:bg-gray-800 rounded-2xl shadow-md overflow-hidden ${mobileMainTab === 'chat' ? 'flex flex-1' : 'hidden lg:flex'}`}>
+        <aside className={`w-full lg:w-80 lg:flex-shrink-0 flex-col min-h-0 order-3 bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200/80 dark:border-gray-700 overflow-hidden ${mobileMainTab === 'chat' ? 'flex flex-1' : 'hidden lg:flex'}`}>
           {user && <OnlinePlayersStrip />}
           <div className="flex-1 min-h-0">
             <GlobalChat />

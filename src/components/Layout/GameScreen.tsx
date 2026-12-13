@@ -23,6 +23,7 @@ import { getWinType } from '../../game/GameEngine';
 import { getWinTypeLabel, useI18n } from '../../i18n';
 import { MarbleIcon } from '../Board/marbleStyle';
 import GameResultBar from '../UI/GameResultBar';
+import { ArrowLeft, BookOpen, Bot, Menu, Moon, MoreHorizontal, Pause, Play, Sun, X } from 'lucide-react';
 
 const noop = () => {};
 
@@ -37,7 +38,7 @@ interface LocalPlayerStripProps {
 function LocalPlayerStrip({ isActive, captures, name, showActionsMenu, onOpenActions }: LocalPlayerStripProps) {
   return (
     <div className={`lg:hidden flex items-center gap-2 px-3 py-1.5 ${
-      isActive ? 'bg-blue-100 dark:bg-blue-900 ring-1 ring-blue-500' : 'bg-white dark:bg-gray-800'
+      isActive ? 'bg-indigo-50 dark:bg-indigo-900/40 ring-1 ring-indigo-400' : 'bg-white dark:bg-gray-800'
     } border-b border-gray-200 dark:border-gray-700`}>
       <div className="flex gap-1 text-xs font-medium text-gray-800 dark:text-gray-200 flex-shrink-0">
         <span className="inline-flex items-center gap-0.5"><MarbleIcon color="white" size={14} />{captures.white}</span>
@@ -51,7 +52,7 @@ function LocalPlayerStrip({ isActive, captures, name, showActionsMenu, onOpenAct
           onClick={onOpenActions}
           className="flex-shrink-0 px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300"
         >
-          ⋯
+          <MoreHorizontal size={19} />
         </button>
       )}
     </div>
@@ -139,9 +140,10 @@ export default function GameScreen() {
         <>
           <button
             onClick={toggleBotPause}
-            className="w-full py-2 rounded-lg text-sm font-semibold bg-indigo-500 hover:bg-indigo-600 text-white transition-colors"
+            className="inline-flex items-center justify-center gap-2 w-full py-2 rounded-lg text-sm font-semibold bg-indigo-500 hover:bg-indigo-600 text-white transition-colors"
           >
-            {botPaused ? `▶ ${t.botResume}` : `⏸ ${t.botPause}`}
+            {botPaused ? <Play size={16} /> : <Pause size={16} />}
+            {botPaused ? t.botResume : t.botPause}
           </button>
           {botPaused && <p className="text-xs text-gray-500 dark:text-gray-400">{t.botPausedNote}</p>}
         </>
@@ -156,8 +158,9 @@ export default function GameScreen() {
   const secondaryActions = (
     <MoreGameActions getZip={getZip} getZen={getZen}>
       {canCancelLocal && !botVsBot && <button type="button" onClick={cancelGame}
-        className="w-full min-h-11 px-3 py-2 text-left text-sm rounded-lg text-orange-700 dark:text-orange-300 hover:bg-orange-50 dark:hover:bg-gray-700">
-        ✕ {t.cancelGame}
+        className="flex items-center gap-2 w-full min-h-11 px-3 py-2 text-left text-sm rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-gray-700">
+        <X size={16} />
+        {t.cancelGame}
       </button>}
     </MoreGameActions>
   );
@@ -177,13 +180,14 @@ export default function GameScreen() {
               className="md:hidden px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg"
               title={showMobileMenu ? t.closeMenu : t.openMenu}
             >
-              {showMobileMenu ? '✕' : '☰'}
+              {showMobileMenu ? <X size={19} /> : <Menu size={19} />}
             </button>
             <button
               onClick={() => setScreen('menu')}
-              className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+              className="inline-flex items-center gap-1.5 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
             >
-              ← {t.roomMenu}
+              <ArrowLeft size={17} />
+              {t.roomMenu}
             </button>
             <h1 className="text-lg md:text-xl font-bold text-gray-800 dark:text-gray-200">
               ZÈRTZ
@@ -199,14 +203,15 @@ export default function GameScreen() {
               onClick={() => setShowRulesModal(true)}
               className="px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
             >
-              📘 {t.rules}
+              <BookOpen size={16} className="inline mr-1.5" />
+              {t.rules}
             </button>
             <button
               onClick={toggleDarkMode}
               className="px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
               title={isDarkMode ? t.lightMode : t.darkMode}
             >
-              {isDarkMode ? '☀️' : '🌙'}
+              {isDarkMode ? <Sun size={17} className="inline" /> : <Moon size={17} className="inline" />}
             </button>
           </div>
           {secondaryActions}
@@ -250,7 +255,8 @@ export default function GameScreen() {
                 }}
                 className="flex-1 px-3 py-2 text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg"
               >
-                📘 {t.rules}
+                <BookOpen size={16} className="inline mr-1.5" />
+              {t.rules}
               </button>
             </div>
           </div>
@@ -269,7 +275,8 @@ export default function GameScreen() {
                 botWatchControls
               ) : isBotTurn ? (
                 <div className="flex items-center gap-2 py-2 text-sm text-indigo-600 dark:text-indigo-400 font-medium animate-pulse">
-                  🤖 {t.botThinking}
+                  <Bot size={18} strokeWidth={1.8} />
+                  {t.botThinking}
                 </div>
               ) : (
                 <MarbleSelector />
@@ -293,7 +300,7 @@ export default function GameScreen() {
                 <>
                   <button
                     onClick={() => setShowRematchDialog(true)}
-                    className="px-3 py-1.5 text-sm bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-semibold transition-colors"
+                    className="px-3 py-1.5 text-sm bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg font-semibold transition-colors"
                   >
                     {t.rematch}
                   </button>
@@ -357,7 +364,8 @@ export default function GameScreen() {
                 botWatchControls
               ) : isBotTurn ? (
                 <div className="flex items-center justify-center gap-2 py-2 text-sm text-indigo-600 dark:text-indigo-400 font-medium animate-pulse">
-                  🤖 {t.botThinking}
+                  <Bot size={18} strokeWidth={1.8} />
+                  {t.botThinking}
                 </div>
               ) : (
                 <MarbleSelector compact />
@@ -367,7 +375,7 @@ export default function GameScreen() {
           {!isGameOver && <div className="lg:hidden p-2 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
             <ControlPanel onSurrender={() => setShowSurrenderConfirm(true)} hideResign={botVsBot} />
           </div>}
-          {/* ⏮ ◀ ▶ ⏭ (mobile) */}
+          {/* Move navigation (mobile) */}
           <MoveNavButtons root={gameTree} current={currentNode} navigate={navigateToNode} />
         </div>
 
@@ -380,9 +388,10 @@ export default function GameScreen() {
               <h2 className="text-xl font-bold text-gray-900 dark:text-white">{t.rematchChooseBoard}</h2>
               <button
                 onClick={() => setShowRematchDialog(false)}
-                className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                aria-label={t.close}
+                className="p-1 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-700 dark:hover:text-gray-300 transition-colors"
               >
-                ✕
+                <X size={20} />
               </button>
             </div>
             <div className="p-4 space-y-3">
@@ -449,9 +458,10 @@ export default function GameScreen() {
               <h2 className="text-xl font-bold text-gray-900 dark:text-white">{t.rules}</h2>
               <button
                 onClick={() => setShowRulesModal(false)}
-                className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                aria-label={t.close}
+                className="p-1 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-700 dark:hover:text-gray-300 transition-colors"
               >
-                ✕
+                <X size={20} />
               </button>
             </div>
             <div className="p-4 overflow-y-auto">

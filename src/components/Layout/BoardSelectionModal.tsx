@@ -1,4 +1,5 @@
 import { useI18n } from '../../i18n';
+import { X } from 'lucide-react';
 
 interface BoardSelectionModalProps {
   onClose: () => void;
@@ -15,9 +16,10 @@ export default function BoardSelectionModal({ onClose, onSelectBoard }: BoardSel
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">{t.chooseBoard}</h2>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+            aria-label={t.close}
+            className="p-1 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-700 dark:hover:text-gray-300 transition-colors"
           >
-            ✕
+            <X size={20} />
           </button>
         </div>
         <div className="p-4 space-y-3">

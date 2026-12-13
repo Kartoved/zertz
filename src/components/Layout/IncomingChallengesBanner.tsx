@@ -4,6 +4,8 @@ import { getChallenges, acceptChallenge, declineChallenge, Challenge } from '../
 import { useAuthStore } from '../../store/authStore';
 import { useI18n } from '../../i18n';
 import { formatTimeControl } from '../../utils/timeControl';
+import { Swords } from 'lucide-react';
+import TimeControlIcon, { timeControlIconId } from '../UI/TimeControlIcon';
 
 // Prominent menu banner for pending incoming challenges so they aren't missed
 // behind the header icon. Self-contained: polls, and accepts/declines inline
@@ -57,9 +59,10 @@ export default function IncomingChallengesBanner() {
   if (incoming.length === 0) return null;
 
   return (
-    <div className="w-full bg-white dark:bg-gray-800 rounded-2xl shadow-md p-4 mb-4 border-l-4 border-indigo-500">
-      <h2 className="text-xs font-bold text-indigo-600 dark:text-indigo-300 uppercase tracking-wide mb-3">
-        ⚔ {t.incomingChallenges} ({incoming.length})
+    <div className="w-full bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200/80 dark:border-gray-700 border-l-4 border-l-indigo-500 p-4 mb-4">
+      <h2 className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-300 uppercase tracking-wide mb-3">
+        <Swords size={15} strokeWidth={1.8} />
+        {t.incomingChallenges} ({incoming.length})
       </h2>
       <div className="flex flex-col gap-2">
         {incoming.map(c => (
@@ -74,13 +77,14 @@ export default function IncomingChallengesBanner() {
                 <span className="text-xs text-indigo-500 dark:text-indigo-300 flex-shrink-0">{c.fromRating}</span>
               </div>
               <div className="flex flex-wrap items-center gap-2 mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                <span className="px-1.5 py-0.5 rounded font-semibold bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-200">
-                  ⏱ {formatTimeControl(t, c.timeControlBaseMs, c.timeControlIncrementMs)}
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-semibold bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-200">
+                  <TimeControlIcon id={timeControlIconId(c.timeControlBaseMs, c.timeControlIncrementMs)} />
+                  {formatTimeControl(t, c.timeControlBaseMs, c.timeControlIncrementMs)}
                 </span>
                 <span className="font-mono px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700">{c.boardSize}</span>
                 <span className={`px-1.5 py-0.5 rounded font-medium ${
                   c.rated
-                    ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
+                    ? 'bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300'
                     : 'bg-gray-200 dark:bg-gray-600 text-gray-500 dark:text-gray-400'
                 }`}>
                   {c.rated ? t.lobbyRated : t.lobbyUnrated}
@@ -92,7 +96,7 @@ export default function IncomingChallengesBanner() {
                 type="button"
                 disabled={busyId === c.id}
                 onClick={() => accept(c)}
-                className="px-3 py-1.5 rounded-lg text-sm font-semibold bg-green-500 hover:bg-green-600 text-white transition-colors disabled:opacity-50"
+                className="px-3 py-1.5 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 disabled:opacity-50"
               >
                 {t.accepted}
               </button>

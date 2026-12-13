@@ -32,11 +32,11 @@ export default function OnlinePlayersStrip() {
   return (
     <div className="w-full bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 py-2 flex-shrink-0">
       <div className="flex items-center gap-2">
-        <span className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide flex-shrink-0">
+        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide flex-shrink-0">
           {t.onlinePlayers} ({players.length})
         </span>
         {players.length === 0 ? (
-          <span className="text-xs text-gray-400 dark:text-gray-500 truncate">{t.noOneOnline}</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400 truncate">{t.noOneOnline}</span>
         ) : (
           <ul className="flex items-center gap-1 overflow-x-auto -mx-1 px-1" style={{ scrollbarWidth: 'thin' }}>
             {players.map(p => (

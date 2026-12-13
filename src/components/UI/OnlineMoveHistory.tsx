@@ -5,6 +5,7 @@ import { useI18n } from '../../i18n';
 import { useStepFor, stepBack, stepForward, navigateWhole } from '../../store/captureStepView';
 import CaptureSubSteps from './CaptureSubSteps';
 import MoveGlyphMark from './MoveGlyphMark';
+import GameWinMarker from './GameWinMarker';
 
 interface MoveElementProps {
   node: GameNode;
@@ -22,7 +23,7 @@ function MoveElement({ node, isCurrentMove, onNavigate, activeRef }: MoveElement
       onClick={() => onNavigate(node)}
       className={`
         cursor-pointer px-1 rounded transition-colors select-none whitespace-nowrap
-        ${isCurrentMove ? 'bg-blue-500 text-white' : 'hover:bg-gray-200 dark:hover:bg-gray-700'}
+        ${isCurrentMove ? 'bg-indigo-500 text-white' : 'hover:bg-gray-200 dark:hover:bg-gray-700'}
       `}
     >
       {moveNum}
@@ -52,19 +53,6 @@ function lineThroughNode(current: GameNode): GameNode[] {
   return [...up, ...down]; // up[0] is the root (move === null)
 }
 
-// Compact symbol summarising how the game ended. Title carries the long form.
-function winMarker(winner: string | null | undefined, winType: string | null | undefined, t: ReturnType<typeof useI18n>['t']): { symbol: string; title: string } | null {
-  if (!winner) return null;
-  if (winner === 'cancelled') return { symbol: '✕', title: t.cancelledStatus };
-  if (winType === 'white') return { symbol: '⚪', title: t.winByWhite };
-  if (winType === 'gray') return { symbol: '🔘', title: t.winByGray };
-  if (winType === 'black') return { symbol: '⚫', title: t.winByBlack };
-  if (winType === 'mixed') return { symbol: '🎨', title: t.winByMixed };
-  if (winType === 'time') return { symbol: '⏱', title: t.winByTime };
-  if (winType === 'fullBoard') return { symbol: '⬢', title: t.winByFullBoard };
-  if (winType === 'surrender') return { symbol: '🏳', title: t.surrender };
-  return { symbol: '★', title: t.gameOver || '' };
-}
 
 export default function OnlineMoveHistory() {
   const { t } = useI18n();
@@ -123,7 +111,7 @@ export default function OnlineMoveHistory() {
   const isAtStart = activeCurrentNode.id === activeTree.id;
   // Append a victory marker after the move list when the (live) game has ended.
   // In analysis different branches end differently, so don't show.
-  const marker = !isAnalyzing ? winMarker(state.winner, winType, t) : null;
+  const marker = !isAnalyzing ? <GameWinMarker winner={state.winner} winType={winType} /> : null;
 
   if (lineMoves.length === 0) {
     return <div className="p-1 text-xs text-gray-500 dark:text-gray-400">{t.noMovesYet}</div>;
@@ -137,7 +125,7 @@ export default function OnlineMoveHistory() {
       <span
         ref={isAtStart ? activeRef : undefined}
         onClick={() => navigateTo(activeTree)}
-        className={`cursor-pointer px-1 rounded transition-colors select-none whitespace-nowrap ${isAtStart ? 'bg-blue-500 text-white' : 'hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+        className={`cursor-pointer px-1 rounded transition-colors select-none whitespace-nowrap ${isAtStart ? 'bg-indigo-500 text-white' : 'hover:bg-gray-200 dark:hover:bg-gray-700'}`}
       >
         {`0. ${t.moveStart}`}
       </span>
@@ -152,14 +140,7 @@ export default function OnlineMoveHistory() {
           <CaptureSubSteps node={node} boardSize={state.boardSize} isCurrent={node.id === activeCurrentNode.id} compact />
         </span>
       ))}
-      {marker && (
-        <span
-          title={marker.title}
-          className="px-1 select-none text-gray-700 dark:text-gray-200 font-bold"
-        >
-          {marker.symbol}
-        </span>
-      )}
+      {marker}
     </div>
   );
 }

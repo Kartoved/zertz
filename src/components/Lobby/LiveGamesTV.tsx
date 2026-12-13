@@ -7,16 +7,18 @@ import { rebuildStateFromNode } from '../../utils/gameTreeUtils';
 import { GameState } from '../../game/types';
 import { useI18n } from '../../i18n';
 import { usePressToActivate } from '../../utils/pressToActivate';
+import { ChevronLeft, ChevronRight, Tv } from 'lucide-react';
+import EmptyState from '../UI/EmptyState';
+import TimeControlIcon, { timeControlIconId } from '../UI/TimeControlIcon';
 
 const AUTO_ADVANCE_MS = 18000;
 const REPLAY_STEP_MS = 1200;
 
-function tcBadge(baseMs: number | null, incMs: number | null): string {
+function tcLabel(baseMs: number | null, incMs: number | null): string {
   if (incMs === -1 || baseMs == null) return '∞';
   const mins = Math.round(baseMs / 60000);
   const inc = Math.round((incMs || 0) / 1000);
-  const icon = mins >= 30 ? '⏳' : mins >= 15 ? '🏇' : '⚡';
-  return `${icon} ${mins}+${inc}`;
+  return `${mins}+${inc}`;
 }
 
 // Collects the main-line nodes (root → deepest, via children[0]) so the fallback
@@ -141,10 +143,10 @@ export default function LiveGamesTV({ live, fallback }: LiveGamesTVProps) {
   });
 
   return (
-    <div className="w-full bg-white dark:bg-gray-800 rounded-2xl shadow-md p-3">
+    <div className="w-full bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200/80 dark:border-gray-700 p-3">
       <div className="flex items-center justify-between mb-2">
-        <h2 className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide flex items-center gap-1.5">
-          📺 {t.zertzTv}
+        <h2 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide flex items-center gap-1.5">
+          <Tv size={15} strokeWidth={1.8} /> {t.zertzTv}
           {showLive && (
             <span className="flex items-center gap-1 text-red-500 dark:text-red-400">
               <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
@@ -158,7 +160,7 @@ export default function LiveGamesTV({ live, fallback }: LiveGamesTVProps) {
       </div>
 
       {!boardState ? (
-        <p className="text-sm text-gray-400 dark:text-gray-500 py-6 text-center">{t.tvNoGames}</p>
+        <EmptyState icon={<Tv size={24} strokeWidth={1.5} />}>{t.tvNoGames}</EmptyState>
       ) : (
         <div
           onMouseEnter={() => { hoveredRef.current = true; }}
@@ -185,7 +187,7 @@ export default function LiveGamesTV({ live, fallback }: LiveGamesTVProps) {
                   className="absolute left-1 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-black/40 hover:bg-black/60 text-white text-lg leading-none backdrop-blur-sm"
                   aria-label="prev"
                 >
-                  ‹
+                  <ChevronLeft size={20} />
                 </button>
                 <button
                   type="button"
@@ -193,7 +195,7 @@ export default function LiveGamesTV({ live, fallback }: LiveGamesTVProps) {
                   className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full bg-black/40 hover:bg-black/60 text-white text-lg leading-none backdrop-blur-sm"
                   aria-label="next"
                 >
-                  ›
+                  <ChevronRight size={20} />
                 </button>
               </>
             )}
@@ -203,7 +205,10 @@ export default function LiveGamesTV({ live, fallback }: LiveGamesTVProps) {
             <>
               <PlayersRow names={current.playerNames} ratings={current.ratings} countries={current.countries} />
               <div className="flex items-center justify-between mt-1.5">
-                <span className="text-xs text-gray-500 dark:text-gray-400">{tcBadge(current.timeControl.baseMs, current.timeControl.incMs)}</span>
+                <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                  <TimeControlIcon id={timeControlIconId(current.timeControl.baseMs, current.timeControl.incMs)} />
+                  {tcLabel(current.timeControl.baseMs, current.timeControl.incMs)}
+                </span>
                 <span className="text-[11px] px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 font-mono text-gray-500 dark:text-gray-400">{current.boardSize}</span>
               </div>
             </>

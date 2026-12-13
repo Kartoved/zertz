@@ -13,7 +13,7 @@ export default function PlayerProfileCard({ onLoginClick }: PlayerProfileCardPro
 
   if (!user) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md p-5 flex flex-col items-center justify-center">
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200/80 dark:border-gray-700 p-5 flex flex-col items-center justify-center">
         <div className="w-16 h-16 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center mb-3">
           <span className="text-2xl text-gray-400">?</span>
         </div>
@@ -21,7 +21,7 @@ export default function PlayerProfileCard({ onLoginClick }: PlayerProfileCardPro
         <button
           onClick={onLoginClick}
           className="w-full py-2.5 px-4 bg-indigo-500 hover:bg-indigo-600 text-white font-semibold
-            rounded-xl shadow-md hover:shadow-lg transition-all text-sm"
+            rounded-xl shadow-sm transition-colors text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2"
         >
           {t.loginRegister}
         </button>
@@ -34,7 +34,7 @@ export default function PlayerProfileCard({ onLoginClick }: PlayerProfileCardPro
   const winrate = games > 0 ? Math.round((user.wins / games) * 100) : 0;
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-md p-5 flex flex-col">
+    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200/80 dark:border-gray-700 p-5 flex flex-col">
       {/* Avatar + name */}
       <div className="flex items-center gap-3 mb-4">
         <div className="w-12 h-12 rounded-full bg-indigo-500 flex items-center justify-center text-white text-lg font-bold flex-shrink-0">
@@ -60,7 +60,7 @@ export default function PlayerProfileCard({ onLoginClick }: PlayerProfileCardPro
               href={user.contactLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="block text-xs text-blue-600 dark:text-blue-400 hover:underline truncate"
+              className="block text-xs text-indigo-600 dark:text-indigo-400 hover:underline truncate"
               title={user.contactLink}
             >
               {t.contact}: {user.contactLink}
@@ -75,7 +75,7 @@ export default function PlayerProfileCard({ onLoginClick }: PlayerProfileCardPro
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-2.5 text-center">
-          <div className="text-lg font-bold text-blue-600 dark:text-blue-400">{Math.round(user.rating)}</div>
+          <div className="text-lg font-bold text-indigo-600 dark:text-indigo-400">{Math.round(user.rating)}</div>
           <div className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t.rating}</div>
         </div>
         <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-2.5 text-center">
@@ -87,7 +87,7 @@ export default function PlayerProfileCard({ onLoginClick }: PlayerProfileCardPro
           <div className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wide mt-1 leading-none">{t.winrate}</div>
         </div>
         <div className="bg-gray-50 dark:bg-gray-700/50 rounded-xl p-2.5 text-center">
-          <div className="text-lg font-bold text-orange-500">{user.bestStreak}</div>
+          <div className="text-lg font-bold text-amber-600 dark:text-amber-400">{user.bestStreak}</div>
           <div className="text-[10px] text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t.bestStreak}</div>
         </div>
       </div>

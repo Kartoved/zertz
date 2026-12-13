@@ -5,7 +5,9 @@ import { useAuthStore } from '../../store/authStore';
 import { getPendingRooms, getOpenRooms, deleteRoom, PendingRoom } from '../../db/roomsApi';
 import { deleteGame } from '../../db/gamesStorage';
 import { useGameStore } from '../../store/gameStore';
-import { TIME_CONTROLS } from '../Layout/MainMenu';
+import { ArrowRight, Bot, Check, Copy, DoorOpen, LockKeyhole, Plus, Users, X } from 'lucide-react';
+import EmptyState from '../UI/EmptyState';
+import TimeControlIcon, { timeControlIconId } from '../UI/TimeControlIcon';
 
 interface RoomsPanelProps {
   onCreateGame: () => void;
@@ -21,22 +23,15 @@ function formatTimeControl(baseMs: number | null, incMs: number | null): string 
   return `${mins}+${inc}`;
 }
 
-function timeIcon(baseMs: number | null, incMs: number | null): string {
-  if (incMs === -1) return '∞';
-  const mins = baseMs ? baseMs / 60000 : 0;
-  if (mins >= 30) return TIME_CONTROLS.find(c => c.id === 'long')?.icon ?? '⏳';
-  if (mins >= 15) return TIME_CONTROLS.find(c => c.id === 'rapid')?.icon ?? '🏇';
-  return TIME_CONTROLS.find(c => c.id === 'blitz')?.icon ?? '⚡';
-}
-
 function RoomMeta({ room, t }: { room: PendingRoom; t: any }) {
   return (
     <div className="flex items-center gap-2 flex-wrap">
       <span className="text-xs px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 font-mono text-gray-600 dark:text-gray-300">{room.boardSize}</span>
-      <span className="text-xs text-gray-500 dark:text-gray-400">
-        {timeIcon(room.timeControlBaseMs, room.timeControlIncrementMs)} {formatTimeControl(room.timeControlBaseMs, room.timeControlIncrementMs)}
+      <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+        <TimeControlIcon id={timeControlIconId(room.timeControlBaseMs, room.timeControlIncrementMs)} />
+        {formatTimeControl(room.timeControlBaseMs, room.timeControlIncrementMs)}
       </span>
-      <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${room.rated ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300' : 'bg-gray-200 dark:bg-gray-600 text-gray-500 dark:text-gray-400'}`}>
+      <span className={`text-xs px-1.5 py-0.5 rounded-md border font-medium ${room.rated ? 'bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300' : 'bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-400'}`}>
         {room.rated ? t.lobbyRated : t.lobbyUnrated}
       </span>
     </div>
@@ -97,10 +92,7 @@ export default function RoomsPanel({ onCreateGame, onPlayLocal, onPlayBot }: Roo
   // Others' rooms = open rooms that aren't mine
   const othersRooms = openRooms.filter(r => !myRoomIds.has(r.id));
 
-  const CopyIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>;
-  const CheckIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>;
-  const ArrowIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>;
-  const XIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>;
+  const sectionTitleClass = 'text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2';
 
   return (
     <div className="flex flex-col gap-3">
@@ -109,45 +101,45 @@ export default function RoomsPanel({ onCreateGame, onPlayLocal, onPlayBot }: Roo
         type="button"
         disabled={!user}
         onClick={() => user && onCreateGame()}
-        className={`w-full py-3.5 px-3 rounded-xl font-bold sm:text-lg text-base transition-all shadow-md
-          ${user
-            ? 'hover:shadow-lg active:scale-95 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white'
-            : 'opacity-50 cursor-not-allowed bg-gradient-to-r from-blue-500 to-indigo-600 text-white'
-          }`}
+        className="inline-flex items-center justify-center gap-2 w-full py-3.5 px-3 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-semibold sm:text-lg text-base shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        + {t.createGame}
+        <Plus size={19} strokeWidth={1.8} />
+        {t.createGame}
       </button>
       <div className="flex gap-2">
         <button
           type="button"
           onClick={onPlayLocal}
-          className="flex-1 min-w-0 py-3 px-3 rounded-xl font-semibold text-base transition-all
+          className="inline-flex items-center justify-center gap-2 flex-1 min-w-0 py-3 px-3 rounded-xl font-semibold text-base transition-colors
             bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800
-            hover:bg-gray-50 dark:hover:bg-gray-700 active:scale-95"
+            hover:bg-indigo-50 dark:hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
         >
-          👥 {t.playLocalShort}
+          <Users size={18} strokeWidth={1.8} />
+          {t.playLocalShort}
         </button>
         <button
           type="button"
           onClick={onPlayBot}
-          className="flex-1 min-w-0 py-3 px-3 rounded-xl font-semibold text-base transition-all
+          className="inline-flex items-center justify-center gap-2 flex-1 min-w-0 py-3 px-3 rounded-xl font-semibold text-base transition-colors
             bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800
-            hover:bg-gray-50 dark:hover:bg-gray-700 active:scale-95"
+            hover:bg-indigo-50 dark:hover:bg-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
         >
-          🤖 {t.playVsBot}
+          <Bot size={18} strokeWidth={1.8} />
+          {t.playVsBot}
         </button>
       </div>
 
       {!user && (
-        <p className="text-sm text-gray-500 dark:text-gray-400 text-center">
-          🔒 {t.onlineRequiresAuth}
+        <p className="flex items-center justify-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 text-center">
+          <LockKeyhole size={15} />
+          {t.onlineRequiresAuth}
         </p>
       )}
 
       {/* My waiting rooms */}
       {myRooms.length > 0 && (
         <div>
-          <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+          <p className={sectionTitleClass}>
             {t.lobbyWaiting}
           </p>
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
@@ -160,15 +152,15 @@ export default function RoomsPanel({ onCreateGame, onPlayLocal, onPlayBot }: Roo
               <div className="flex items-center gap-1 flex-shrink-0">
                 <button onClick={() => handleCopy(room.id)} title={t.copyLink}
                   className="w-8 h-8 flex items-center justify-center rounded-lg bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 transition-colors border border-gray-200 dark:border-gray-600">
-                  {copiedRoomId === room.id ? <CheckIcon /> : <CopyIcon />}
+                  {copiedRoomId === room.id ? <Check size={16} /> : <Copy size={16} />}
                 </button>
                 <button onClick={() => navigate(`/room/${room.id}`)} title={t.goToGame}
                   className="w-8 h-8 flex items-center justify-center rounded-lg bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 transition-colors border border-gray-200 dark:border-gray-600">
-                  <ArrowIcon />
+                  <ArrowRight size={16} />
                 </button>
                 <button onClick={() => handleCancel(room.id)} title={t.lobbyCancel}
                   className="w-8 h-8 flex items-center justify-center rounded-lg bg-red-50 dark:bg-red-900/30 hover:bg-red-100 dark:hover:bg-red-900/50 text-red-600 dark:text-red-400 transition-colors border border-red-200 dark:border-red-800">
-                  <XIcon />
+                  <X size={14} />
                 </button>
               </div>
             </div>
@@ -180,7 +172,7 @@ export default function RoomsPanel({ onCreateGame, onPlayLocal, onPlayBot }: Roo
       {/* Others' open rooms */}
       {othersRooms.length > 0 && (
         <div>
-          <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+          <p className={sectionTitleClass}>
             {t.openRooms ?? 'Открытые комнаты'}
           </p>
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-2">
@@ -202,7 +194,7 @@ export default function RoomsPanel({ onCreateGame, onPlayLocal, onPlayBot }: Roo
                   onClick={() => navigate(`/room/${room.id}`)}
                   className={`flex-shrink-0 px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
                     user
-                      ? 'bg-green-500 hover:bg-green-600 text-white'
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400'
                       : 'bg-gray-200 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-default'
                   }`}
                   title={!user ? t.loginToPlay : undefined}
@@ -217,7 +209,9 @@ export default function RoomsPanel({ onCreateGame, onPlayLocal, onPlayBot }: Roo
       )}
 
       {openRooms.length === 0 && myRooms.length === 0 && (
-        <p className="text-center text-sm text-gray-400 dark:text-gray-500 py-8">{t.lobbyEmpty}</p>
+        <EmptyState icon={<DoorOpen size={24} strokeWidth={1.5} />} className="py-7">
+          {t.lobbyEmpty}
+        </EmptyState>
       )}
     </div>
   );

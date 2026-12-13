@@ -6,6 +6,9 @@ import { useI18n } from '../../i18n';
 import { LobbySlot } from '../../db/lobbyApi';
 import { FISCHER_PRESETS, TIME_CONTROLS } from '../Layout/MainMenu';
 import { formatTimeControlShort } from '../../utils/timeControl';
+import { DoorOpen, Plus, X } from 'lucide-react';
+import EmptyState from '../UI/EmptyState';
+import TimeControlIcon from '../UI/TimeControlIcon';
 
 interface LobbyScreenProps {
   onClose: () => void;
@@ -96,7 +99,6 @@ export default function LobbyScreen({ onClose }: LobbyScreenProps) {
   }, [removeMySlot]);
 
   const boardLabel: Record<number, string> = { 37: '37', 48: '48', 61: '61' };
-  const tcIcon = (id: string) => TIME_CONTROLS.find(c => c.id === id)?.icon ?? '?';
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 bg-black/50 backdrop-blur-sm" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
@@ -105,7 +107,13 @@ export default function LobbyScreen({ onClose }: LobbyScreenProps) {
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-700">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t.lobby}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-xl leading-none">✕</button>
+          <button
+            onClick={onClose}
+            aria-label={t.close}
+            className="p-1 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-700 dark:hover:text-gray-200 transition-colors"
+          >
+            <X size={20} />
+          </button>
         </div>
 
         {/* My slot banner */}
@@ -114,9 +122,15 @@ export default function LobbyScreen({ onClose }: LobbyScreenProps) {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold text-indigo-700 dark:text-indigo-300">{t.lobbyWaiting}</p>
-                <p className="text-xs text-indigo-500 dark:text-indigo-400 mt-0.5">
-                  {boardLabel[mySlot.boardSize]} · {tcIcon(mySlot.timeControlId)} {formatTimeControlShort(mySlot.timeControlBaseMs, mySlot.timeControlIncrementMs)}
-                  {' · '}{mySlot.rated ? t.lobbyRated : t.lobbyUnrated}
+                <p className="flex items-center flex-wrap gap-x-1.5 text-xs text-indigo-600 dark:text-indigo-400 mt-0.5">
+                  <span>{boardLabel[mySlot.boardSize]}</span>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <TimeControlIcon id={mySlot.timeControlId} />
+                    {formatTimeControlShort(mySlot.timeControlBaseMs, mySlot.timeControlIncrementMs)}
+                  </span>
+                  <span>·</span>
+                  <span>{mySlot.rated ? t.lobbyRated : t.lobbyUnrated}</span>
                 </p>
               </div>
               <div className="flex items-center gap-3 flex-shrink-0">
@@ -139,9 +153,10 @@ export default function LobbyScreen({ onClose }: LobbyScreenProps) {
             {!showCreate ? (
               <button
                 onClick={() => setShowCreate(true)}
-                className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2"
               >
-                + {t.lobbyCreate}
+                <Plus size={17} strokeWidth={1.8} />
+                {t.lobbyCreate}
               </button>
             ) : (
               <div className="rounded-xl border border-gray-200 dark:border-gray-700 p-4 space-y-3">
@@ -155,7 +170,7 @@ export default function LobbyScreen({ onClose }: LobbyScreenProps) {
                         onClick={() => setBoardSize(bs)}
                         className={`flex-1 py-1.5 rounded-lg text-sm font-semibold border transition-colors
                           ${boardSize === bs
-                            ? 'bg-indigo-600 text-white border-indigo-600'
+                            ? 'bg-indigo-500 text-white border-indigo-500'
                             : 'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-indigo-400'}`}
                       >
                         {bs}
@@ -174,10 +189,10 @@ export default function LobbyScreen({ onClose }: LobbyScreenProps) {
                         onClick={() => setTimeControlId(tc.id)}
                         className={`flex-1 py-1.5 rounded-lg text-sm font-semibold border transition-colors
                           ${timeControlId === tc.id
-                            ? 'bg-indigo-600 text-white border-indigo-600'
+                            ? 'bg-indigo-500 text-white border-indigo-500'
                             : 'border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:border-indigo-400'}`}
                       >
-                        {tc.icon}
+                        <TimeControlIcon id={tc.id} size={18} />
                       </button>
                     ))}
                   </div>
@@ -188,7 +203,7 @@ export default function LobbyScreen({ onClose }: LobbyScreenProps) {
                   <span className="text-sm text-gray-700 dark:text-gray-300">{t.ratedGame}</span>
                   <button
                     onClick={() => setRated(r => !r)}
-                    className={`w-10 h-5 rounded-full transition-colors relative ${rated ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-gray-600'}`}
+                    className={`w-10 h-5 rounded-full transition-colors relative ${rated ? 'bg-indigo-500' : 'bg-gray-300 dark:bg-gray-600'}`}
                   >
                     <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${rated ? 'translate-x-5' : 'translate-x-0.5'}`} />
                   </button>
@@ -204,7 +219,7 @@ export default function LobbyScreen({ onClose }: LobbyScreenProps) {
                   <button
                     onClick={handleCreate}
                     disabled={isLoading}
-                    className="flex-1 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-semibold transition-colors"
+                    className="flex-1 py-2 rounded-lg bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                   >
                     {isLoading ? '...' : t.lobbyCreate}
                   </button>
@@ -228,7 +243,9 @@ export default function LobbyScreen({ onClose }: LobbyScreenProps) {
           {isLoading && slots.length === 0 ? (
             <p className="text-center text-sm text-gray-400 py-8">...</p>
           ) : otherSlots.length === 0 ? (
-            <p className="text-center text-sm text-gray-400 dark:text-gray-500 py-8">{t.lobbyEmpty}</p>
+            <EmptyState icon={<DoorOpen size={24} strokeWidth={1.5} />} className="py-8">
+              {t.lobbyEmpty}
+            </EmptyState>
           ) : (
             otherSlots.map(slot => (
               <div key={slot.id} className="flex items-center gap-3 px-4 py-3 rounded-xl bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-700">
@@ -241,10 +258,11 @@ export default function LobbyScreen({ onClose }: LobbyScreenProps) {
                   </div>
                   <div className="flex items-center gap-2 mt-1">
                     <span className="text-xs px-1.5 py-0.5 rounded bg-gray-200 dark:bg-gray-600 text-gray-600 dark:text-gray-300 font-mono">{slot.boardSize}</span>
-                    <span className="text-xs text-gray-500 dark:text-gray-400">
-                      {tcIcon(slot.timeControlId)} {formatTimeControlShort(slot.timeControlBaseMs, slot.timeControlIncrementMs)}
+                    <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                      <TimeControlIcon id={slot.timeControlId} />
+                      {formatTimeControlShort(slot.timeControlBaseMs, slot.timeControlIncrementMs)}
                     </span>
-                    <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${slot.rated ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300' : 'bg-gray-200 dark:bg-gray-600 text-gray-500 dark:text-gray-400'}`}>
+                    <span className={`text-xs px-1.5 py-0.5 rounded-md border font-medium ${slot.rated ? 'bg-amber-50 dark:bg-amber-900/30 border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300' : 'bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 text-gray-500 dark:text-gray-400'}`}>
                       {slot.rated ? t.lobbyRated : t.lobbyUnrated}
                     </span>
                   </div>
@@ -255,7 +273,7 @@ export default function LobbyScreen({ onClose }: LobbyScreenProps) {
                   onClick={() => user ? handleJoin(slot) : undefined}
                   disabled={!user || joiningId === slot.id || isLoading}
                   title={!user ? t.loginToPlay : undefined}
-                  className="flex-shrink-0 px-3 py-1.5 rounded-lg bg-green-500 hover:bg-green-600 disabled:opacity-40 text-white text-sm font-semibold transition-colors"
+                  className="flex-shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                 >
                   {joiningId === slot.id ? '...' : t.lobbyJoin}
                 </button>

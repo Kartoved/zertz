@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useI18n } from '../../i18n';
+import { Check, Copy, Download } from 'lucide-react';
 
 interface NotationButtonsProps {
   /** Compute the ZIP string for the current position (called on click). */
@@ -34,11 +35,17 @@ export default function NotationButtons({ getZip, getZen, className, buttonClass
   return (
     <div className={className ?? 'flex flex-wrap gap-2 justify-center'}>
       <button type="button" onClick={() => copy('zip', getZip())} className={base}>
-        {copied === 'zip' ? t.copied : `⧉ ${t.copyPosition}`}
+        <span className="inline-flex items-center gap-1.5">
+          {copied === 'zip' ? <Check size={15} /> : <Copy size={15} />}
+          {copied === 'zip' ? t.copied : t.copyPosition}
+        </span>
       </button>
       {getZen && (
         <button type="button" onClick={() => copy('zen', getZen())} className={base}>
-          {copied === 'zen' ? t.copied : `⤓ ${t.exportGame}`}
+          <span className="inline-flex items-center gap-1.5">
+            {copied === 'zen' ? <Check size={15} /> : <Download size={15} />}
+            {copied === 'zen' ? t.copied : t.exportGame}
+          </span>
         </button>
       )}
     </div>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useI18n } from '../../i18n';
+import { Newspaper, Rocket, Trophy } from 'lucide-react';
 
 // Renders a system message body: `[BLOG_POST]slug|title`, `[APP_UPDATE]version`
 // (automatic release announcement, server/announceUpdate.js), `[TOURNAMENT]id|name`.
@@ -28,8 +29,8 @@ function TournamentCard({ id, name }: { id: string; name: string }) {
       to={`/tournaments/${id}`}
       className="block bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-700/50 rounded-lg p-2.5 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition-colors"
     >
-      <div className="text-[10px] uppercase tracking-wide font-semibold text-indigo-700 dark:text-indigo-300">
-        🏆 {t.arenaStatusActive}
+      <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide font-semibold text-indigo-700 dark:text-indigo-300">
+        <Trophy size={13} /> {t.arenaStatusActive}
       </div>
       <div className="text-sm font-medium text-gray-900 dark:text-white mt-0.5">
         {name}
@@ -45,8 +46,8 @@ function AppUpdateCard({ version }: { version: string }) {
       to="/news"
       className="block bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700/50 rounded-lg p-2.5 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
     >
-      <div className="text-[10px] uppercase tracking-wide font-semibold text-emerald-700 dark:text-emerald-300">
-        🚀 {t.appUpdateTitle}
+      <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide font-semibold text-emerald-700 dark:text-emerald-300">
+        <Rocket size={13} /> {t.appUpdateTitle}
       </div>
       <div className="text-sm font-medium text-gray-900 dark:text-white mt-0.5">
         v{version} · {t.appUpdateCta}
@@ -62,8 +63,8 @@ function BlogPostCard({ slug, title }: { slug: string; title: string }) {
       to={`/news/${slug}`}
       className="block bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700/50 rounded-lg p-2.5 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors"
     >
-      <div className="text-[10px] uppercase tracking-wide font-semibold text-amber-700 dark:text-amber-300">
-        📰 {t.blogNewPost}
+      <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wide font-semibold text-amber-700 dark:text-amber-300">
+        <Newspaper size={13} /> {t.blogNewPost}
       </div>
       <div className="text-sm font-medium text-gray-900 dark:text-white mt-0.5">
         {title}

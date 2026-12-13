@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useI18n } from '../../i18n';
 import { Player } from '../../game/types';
 import { BOT_SPEEDS, BotGameConfig, PLAY_LEVELS, VS_HUMAN_DELAY_MS, WATCH_BOTS, botLabel } from '../../ai/levels';
+import { Bot, X } from 'lucide-react';
 
 interface BotGameModalProps {
   onClose: () => void;
@@ -59,8 +60,17 @@ export default function BotGameModal({ onClose, onStart }: BotGameModalProps) {
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full overflow-hidden max-h-[90vh] flex flex-col">
         <div className="p-4 border-b dark:border-gray-700 flex justify-between items-center">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">🤖 {t.botGameSetup}</h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">✕</button>
+          <h2 className="flex items-center gap-2 text-xl font-bold text-gray-900 dark:text-white">
+            <Bot size={22} strokeWidth={1.8} />
+            {t.botGameSetup}
+          </h2>
+          <button
+            onClick={onClose}
+            aria-label={t.close}
+            className="p-1 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-700 dark:hover:text-gray-300 transition-colors"
+          >
+            <X size={20} />
+          </button>
         </div>
 
         <div className="p-4 space-y-5 overflow-y-auto">

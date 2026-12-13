@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Trophy, X } from 'lucide-react';
 
 interface GameResultBarProps {
   /** Annulled / aborted game — no winner. */
@@ -18,12 +19,13 @@ export default function GameResultBar({ cancelled, title, subtitle, actions }: G
       className={`mx-3 mt-1 mb-1 px-3 py-2 rounded-lg border flex flex-wrap items-center gap-x-3 gap-y-2 animate-[fadeInScale_200ms_ease-out] ${
         cancelled
           ? 'bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700'
-          : 'bg-green-50 dark:bg-green-900/30 border-green-200 dark:border-green-800'
+          : 'bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800'
       }`}
     >
       <div className="flex-1 min-w-0">
-        <div className={`font-bold text-sm sm:text-base truncate ${cancelled ? 'text-gray-600 dark:text-gray-300' : 'text-green-800 dark:text-green-200'}`}>
-          {cancelled ? '✕' : '🏆'} {title}
+        <div className={`flex items-center gap-1.5 font-bold text-sm sm:text-base truncate ${cancelled ? 'text-gray-600 dark:text-gray-300' : 'text-emerald-800 dark:text-emerald-200'}`}>
+          {cancelled ? <X size={18} strokeWidth={1.8} /> : <Trophy size={18} strokeWidth={1.8} />}
+          <span className="truncate">{title}</span>
         </div>
         {subtitle && <div className="text-xs text-gray-600 dark:text-gray-400 truncate">{subtitle}</div>}
       </div>

@@ -1,6 +1,7 @@
 import { useGameStore } from '../../store/gameStore';
 import { useUIStore } from '../../store/uiStore';
 import { useI18n } from '../../i18n';
+import { Flag, Undo2 } from 'lucide-react';
 
 interface ControlPanelProps {
   onSurrender?: () => void;
@@ -30,15 +31,21 @@ export default function ControlPanel({ onSurrender, hideResign = false }: Contro
           dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed
           transition-colors text-gray-800 dark:text-gray-200"
       >
-        ↶ {t.undo}
+        <span className="inline-flex items-center justify-center gap-1.5">
+          <Undo2 size={16} strokeWidth={1.8} />
+          {t.undo}
+        </span>
       </button>
 
       {!hideResign && (
         <button
           onClick={handleSurrender}
-          className="min-h-11 min-w-0 px-2 py-2 text-sm bg-red-500 hover:bg-red-600 rounded-lg transition-colors text-white"
+          className="min-h-11 min-w-0 px-2 py-2 text-sm bg-red-600 hover:bg-red-700 rounded-lg transition-colors text-white"
         >
-          🏳️ {t.surrender}
+          <span className="inline-flex items-center justify-center gap-1.5">
+            <Flag size={16} strokeWidth={1.8} />
+            {t.surrender}
+          </span>
         </button>
       )}
 

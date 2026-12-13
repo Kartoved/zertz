@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
-import { Loader2, SendHorizontal } from 'lucide-react';
+import { Loader2, Megaphone, MessageCircle, SendHorizontal } from 'lucide-react';
+import EmptyState from './EmptyState';
 import { useI18n } from '../../i18n';
 import { useAuthStore } from '../../store/authStore';
 import {
@@ -154,9 +155,9 @@ export default function GlobalChat() {
 
   return (
     <>
-    <div className="flex flex-col h-full bg-white dark:bg-gray-800 overflow-hidden">
+    <div className="flex flex-col h-full bg-white dark:bg-gray-800 overflow-hidden rounded-b-2xl">
       <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-        <h3 className="font-bold text-gray-800 dark:text-gray-200 text-sm uppercase tracking-wide">
+        <h3 className="font-semibold text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
           {t.globalChat}
         </h3>
       </div>
@@ -167,16 +168,16 @@ export default function GlobalChat() {
             <button
               onClick={handleLoadMore}
               disabled={loadingMore}
-              className="text-xs text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
+              className="text-xs text-indigo-600 dark:text-indigo-400 hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded"
             >
               {loadingMore ? '…' : t.loadEarlierMessages}
             </button>
           </div>
         )}
         {messages.length === 0 ? (
-          <p className="text-gray-400 dark:text-gray-500 text-sm text-center py-8">
+          <EmptyState icon={<MessageCircle size={24} strokeWidth={1.5} />} className="py-8">
             {t.noMessagesYet}
-          </p>
+          </EmptyState>
         ) : (
           messages.map((msg) => {
             const isMe = msg.username === user?.username;
@@ -185,11 +186,11 @@ export default function GlobalChat() {
             return (
               <div key={msg.id} className="flex items-start gap-2">
                 {isSystem ? (
-                  <div className="w-7 h-7 rounded-full bg-amber-500 flex items-center justify-center text-white text-xs flex-shrink-0">
-                    📢
+                  <div className="w-7 h-7 rounded-full bg-amber-100 dark:bg-amber-900/40 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-700 dark:text-amber-300 flex-shrink-0">
+                    <Megaphone size={14} />
                   </div>
                 ) : (
-                  <div className="w-7 h-7 rounded-full bg-teal-500 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                  <div className="w-7 h-7 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-indigo-700 dark:text-indigo-300 text-xs font-bold flex-shrink-0">
                     {msg.username.charAt(0).toUpperCase()}
                   </div>
                 )}
@@ -202,7 +203,7 @@ export default function GlobalChat() {
                     ) : (
                       <button
                         onClick={() => setSelectedUserId(msg.userId)}
-                        className={`text-xs font-semibold hover:underline ${isMe ? 'text-teal-600 dark:text-teal-400' : 'text-gray-700 dark:text-gray-300'}`}
+                        className={`text-xs font-semibold hover:underline ${isMe ? 'text-indigo-600 dark:text-indigo-400' : 'text-gray-700 dark:text-gray-300'}`}
                       >
                         {msg.username}
                       </button>
@@ -243,15 +244,15 @@ export default function GlobalChat() {
             maxLength={500}
             className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg
                        bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200
-                       focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-60 disabled:cursor-not-allowed"
+                       focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 disabled:opacity-60 disabled:cursor-not-allowed"
           />
           <button
             onClick={handleSend}
             disabled={!isAuthed || !text.trim() || isSending}
             title={t.send}
             aria-label={t.send}
-            className="w-10 h-10 flex items-center justify-center flex-shrink-0 bg-teal-500 text-white rounded-lg
-                       hover:bg-teal-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="w-10 h-10 flex items-center justify-center flex-shrink-0 bg-indigo-500 text-white rounded-lg
+                       hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {isSending ? <Loader2 size={18} className="animate-spin" /> : <SendHorizontal size={18} />}
           </button>
