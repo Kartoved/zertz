@@ -84,6 +84,8 @@ interface RoomStore {
   rated: boolean;
   user1Rating: number | null;
   user2Rating: number | null;
+  user1Country: string | null;
+  user2Country: string | null;
   ratingDelta: RatingDelta | null;
 
   // Time control (online timed invite)
@@ -334,6 +336,8 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
   rated: false,
   user1Rating: null,
   user2Rating: null,
+  user1Country: null,
+  user2Country: null,
   ratingDelta: null,
   timeControlBaseMs: null,
   timeControlIncrementMs: null,
@@ -478,6 +482,8 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
         rated: room.rated,
         user1Rating: room.user1Rating,
         user2Rating: room.user2Rating,
+        user1Country: myPlayer === 1 && authUser ? authUser.country : room.user1Country,
+        user2Country: myPlayer === 2 && authUser ? authUser.country : room.user2Country,
         ratingDelta: room.ratingDelta,
         timeControlBaseMs: room.timeControlBaseMs,
         timeControlIncrementMs: room.timeControlIncrementMs,
@@ -576,6 +582,8 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
           rated: room.rated,
           user1Rating: room.user1Rating,
           user2Rating: room.user2Rating,
+          user1Country: room.user1Country,
+          user2Country: room.user2Country,
           ratingDelta: room.ratingDelta || get().ratingDelta,
           timeControlBaseMs: room.timeControlBaseMs,
           timeControlIncrementMs: room.timeControlIncrementMs,
@@ -1340,6 +1348,8 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
       rated: false,
       user1Rating: null,
       user2Rating: null,
+      user1Country: null,
+      user2Country: null,
       ratingDelta: null,
       timeControlBaseMs: null,
       timeControlIncrementMs: null,

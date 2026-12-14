@@ -28,6 +28,8 @@ export interface RoomData {
   user2Id: number | null;
   user1Rating: number | null;
   user2Rating: number | null;
+  user1Country: string | null;
+  user2Country: string | null;
   ratingDelta: RatingDelta | null;
   timeControlBaseMs: number | null;
   timeControlIncrementMs: number | null;
@@ -102,6 +104,8 @@ export async function getRoom(id: number | string): Promise<{
   rated: boolean;
   user1Rating: number | null;
   user2Rating: number | null;
+  user1Country: string | null;
+  user2Country: string | null;
   ratingDelta: RatingDelta | null;
   timeControlBaseMs: number | null;
   timeControlIncrementMs: number | null;
@@ -139,6 +143,8 @@ export async function getRoom(id: number | string): Promise<{
     rated: data.rated || false,
     user1Rating: data.user1Rating,
     user2Rating: data.user2Rating,
+    user1Country: data.user1Country,
+    user2Country: data.user2Country,
     ratingDelta: data.ratingDelta,
     timeControlBaseMs: data.timeControlBaseMs,
     timeControlIncrementMs: data.timeControlIncrementMs,

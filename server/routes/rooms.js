@@ -533,18 +533,26 @@ router.get('/:id', async (req, res) => {
       }
     }
 
-    // Fetch both player ratings in one query.
+    // Fetch both player ratings and countries in one query.
     let user1Rating = null;
     let user2Rating = null;
+    let user1Country = null;
+    let user2Country = null;
     const playerIds = [row.user1_id, row.user2_id].filter(Boolean);
     if (playerIds.length > 0) {
       const uRatings = await pool.query(
-        'SELECT id, rating FROM users WHERE id = ANY($1::int[])',
+        'SELECT id, rating, country FROM users WHERE id = ANY($1::int[])',
         [playerIds]
       );
       for (const u of uRatings.rows) {
-        if (String(u.id) === String(row.user1_id)) user1Rating = Math.round(u.rating);
-        if (String(u.id) === String(row.user2_id)) user2Rating = Math.round(u.rating);
+        if (String(u.id) === String(row.user1_id)) {
+          user1Rating = Math.round(u.rating);
+          user1Country = u.country || null;
+        }
+        if (String(u.id) === String(row.user2_id)) {
+          user2Rating = Math.round(u.rating);
+          user2Country = u.country || null;
+        }
       }
     }
 
@@ -583,6 +591,8 @@ router.get('/:id', async (req, res) => {
       user2Id: row.user2_id || null,
       user1Rating,
       user2Rating,
+      user1Country,
+      user2Country,
       ratingDelta,
       timeControlBaseMs: row.time_control_base_ms,
       timeControlIncrementMs: row.time_control_increment_ms,

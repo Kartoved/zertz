@@ -95,6 +95,8 @@ export function RoomScreen() {
     rated,
     user1Rating,
     user2Rating,
+    user1Country,
+    user2Country,
     ratingDelta,
     winType,
     timeControlBaseMs,
@@ -495,6 +497,8 @@ export function RoomScreen() {
   const bottomClockMs = bottomSlot === 'player1' ? p1ClockMs : p2ClockMs;
   const topRating = topSlot === 'player1' ? user1Rating : user2Rating;
   const bottomRating = bottomSlot === 'player1' ? user1Rating : user2Rating;
+  const topCountry = topSlot === 'player1' ? user1Country : user2Country;
+  const bottomCountry = bottomSlot === 'player1' ? user1Country : user2Country;
   const topUserId = topSlot === 'player1' ? user1Id : user2Id;
   const bottomUserId = bottomSlot === 'player1' ? user1Id : user2Id;
   const isMyTurn = !state.winner && !isSpectator && state.currentPlayer === bottomSlot;
@@ -503,6 +507,7 @@ export function RoomScreen() {
     slot: 'player1' | 'player2',
     clockMs: number | null,
     rating: number | null | undefined,
+    country: string | null | undefined,
     userId: number | null | undefined
   ) => {
     const isActive = !boardState.winner && displayTurnPlayer === slot;
@@ -523,6 +528,7 @@ export function RoomScreen() {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
             {isMine && <span className="text-[10px] bg-green-500 text-white px-1 py-0.5 rounded leading-none">{t.you}</span>}
+            {country && <span className="shrink-0 text-sm leading-none">{country}</span>}
             {isAuthed && userId ? (
               <button
                 type="button"
@@ -556,8 +562,8 @@ export function RoomScreen() {
     );
   };
 
-  const mobileOpponentStrip = renderMobilePlayerStrip(topSlot, topClockMs, topRating, topUserId);
-  const mobileYouStrip = renderMobilePlayerStrip(bottomSlot, bottomClockMs, bottomRating, bottomUserId);
+  const mobileOpponentStrip = renderMobilePlayerStrip(topSlot, topClockMs, topRating, topCountry, topUserId);
+  const mobileYouStrip = renderMobilePlayerStrip(bottomSlot, bottomClockMs, bottomRating, bottomCountry, bottomUserId);
 
   // Marble picker (mobile): visible when in placement phase and acting player has agency.
   const shouldShowMobileMarblePicker = boardState.phase === 'placement' && !boardState.winner &&
@@ -843,6 +849,7 @@ export function RoomScreen() {
           }`}>
             <div className="flex items-center gap-2 mb-1">
               {myPlayer === 1 && <span className="text-xs bg-green-500 text-white px-1.5 py-0.5 rounded">{t.you}</span>}
+              {user1Country && <span className="shrink-0 text-sm leading-none">{user1Country}</span>}
               {isAuthed ? (
                 <button
                   type="button"
@@ -907,6 +914,7 @@ export function RoomScreen() {
           }`}>
             <div className="flex items-center gap-2 mb-1">
               {myPlayer === 2 && <span className="text-xs bg-green-500 text-white px-1.5 py-0.5 rounded">{t.you}</span>}
+              {user2Country && <span className="shrink-0 text-sm leading-none">{user2Country}</span>}
               {isAuthed ? (
                 <button
                   type="button"
