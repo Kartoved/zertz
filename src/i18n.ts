@@ -44,6 +44,10 @@ export function getWinTypeLabel(t: Dict, winType: string | null | undefined): st
   if (winType === 'black') return t.winByBlack;
   if (winType === 'mixed') return t.winByMixed;
   if (winType === 'time') return t.winByTime;
+  if (winType === 'surrender') return t.winBySurrender;
   if (winType === 'fullBoard') return t.winByFullBoard;
+  if (winType === 'aborted') return t.gameAborted;
+  if (winType === 'cancelled') return t.cancelledStatus;
+  if (winType === 'noMarbles') return t.botNoMove;
   return t.winUnknown;
 }
