@@ -4,10 +4,112 @@
 
 - The UI offers Novice (`safe-random`), Amateur (`greedy`), Strong (`fast-strong`), and bot-vs-bot viewing. The worker uses the same bot specs as the match runner; finished site games are stored through `/api/bot-games` and exported by `server/scripts/exportBotGames.js`.
 - Present: `scripts/match.ts`, `book.ts`, `gamestats.ts`, `nodes.ts`, paired opening matches, per-bot random streams, opening books for 37/48/61, and ZEN game recording. `match.ts --record` defaults to `../zertz-matches`.
-- Present: `src/ai/fast/{board,state,rules}.ts` with production-engine parity tests, plus `moves.ts`, `eval.ts`, `search.ts`, and `bridge.ts`: packed moves, explicit forcing/isolation candidates, iterative-deepening alpha-beta, capture extensions, and a transposition table. Strong searches every root move for 1200 ms.
+- Present: `src/ai/fast/{board,state,rules}.ts` with production-engine parity tests, plus `moves.ts`, `eval.ts`, `search.ts`, and `bridge.ts`: packed moves, explicit forcing/isolation candidates, iterative-deepening alpha-beta, capture extensions, and a transposition table. Strong's root candidate list contains every legal move; its time budget is 1200 ms.
 - Still pending: the additional diagnostic tools listed below (`blunders`, `coverage`, `replay`) and search-checked opening books.
 
-The sections below describe lessons and target tools from Quantum Battle. Its Elo and speed measurements are not ZERTZ results; example specs such as `fast-medium:forcing=8` are not implemented in ZERTZ yet.
+## The current ZERTZ search bot
+
+### Levels and specs
+
+The browser and the match runner both construct bots through `botFromSpec`, so a
+reported game names the exact configuration that played it. The legacy ladder is
+`random`, `safe-random`, `minimax-easy`, and `greedy`. The fast levels are:
+
+| Spec | Time budget | UI |
+|---|---:|---|
+| `fast-easy` | 100 ms | arena/diagnostics |
+| `fast-medium` | 700 ms | arena/diagnostics |
+| `fast-strong` | 1200 ms | **Strong**, against a person and bot-vs-bot |
+| `fast-hard` | 2500 ms | arena/diagnostics |
+| `fast-<N>ms` | N ms | custom measurement |
+
+Numeric modifiers follow a colon. `moves` and `removals` change internal quiet
+candidate widths; other accepted search options include `rootMoves`,
+`rootRemovals`, `forcing`, `isolation`, `maxDepth`, `tableBits`, `pvs`,
+`killers`, and `history`. Examples:
+
+```text
+fast-strong:moves=20,removals=5
+fast-strong:rootMoves=64,rootRemovals=65
+fast-strong:pvs=0,tableBits=0
+fast-700ms
+```
+
+### Engine and search
+
+- `fast/board.ts` caches numbered-cell geometry and centroid distances;
+  `fast/state.ts` stores the board, pool, captures, side, and winner in typed
+  arrays. `fast/rules.ts` mirrors the production rules, including compulsory
+  complete capture chains, isolation claims, the shared/own-captured marble
+  supply, and the full-board win.
+- `fast/moves.ts` packs placements and capture indices into integers. Captures
+  are always generated in full. Quiet internal nodes use 16 ranked placement
+  cells and four removals per cell, with up to 12 forcing cells and ten
+  isolation plans added explicitly. The root uses every placement/removal
+  combination on the standard boards, 20 forcing cells, and 18 isolation plans.
+- A forcing placement is one that gives the opponent a compulsory capture. It
+  remains a candidate even when the static safety ranking dislikes it. The
+  isolation planner scans components after each possible cut and adds both
+  kinds of claim: filling a component's last vacancy and cutting off an already
+  full component.
+- `fast/search.ts` performs iterative-deepening alpha-beta with PVS,
+  killer/history ordering, and a verified two-word transposition key. A capture
+  node spends an extension rather than a search ply (at most 12 extensions).
+  The root keeps alpha between moves; a timed-out iteration can adopt its new
+  leader. A position with no legal move scores as a draw, matching the arena's
+  current `noMarbles` convention.
+- `fast/eval.ts` values captured marbles by colour, adds convex progress toward
+  each single-colour goal and the three-of-each goal, and gives an extra bonus
+  when one marble remains for either kind of win. A won position dominates all
+  heuristic scores. There is no positional board-evaluation term yet.
+- `fast/bridge.ts` converts the selected packed move back into the production
+  `BotMove`. The UI and arena still apply it through `applyBotMove`; the fast
+  engine never becomes the authority for the actual game.
+
+### Verification and diagnostics
+
+`fast/parity.test.ts` plays production-engine-selected games on all three board
+sizes and compares position, capture legality, complete chains, removable rings,
+empty cells, placeable colours, and winners after every ply. Long cramped games
+cover isolation and the empty-pool branch. `fast/search.test.ts` covers a
+compulsory winning capture, an isolation claim, and legality on 37/48/61 book
+positions.
+
+Useful commands:
+
+```bash
+npx vite-node scripts/match.ts -- --a=fast-strong --b=greedy --games=100 --board=48 --jobs=4
+npx vite-node scripts/nodes.ts -- --board=48 --opening=0 --level=strong
+npx vite-node scripts/nodes.ts -- --board=48 --opening=0 --level=strong --budget=2500 --depth=4
+```
+
+`match.ts` plays each opening with colours swapped and reports both game-level
+and opening-pair statistics. Use at most the four physical cores on the author's
+machine. `nodes.ts` prints the selected move, score, completed depth, node count,
+elapsed time, and nodes/second for one book position.
+
+### ZERTZ measurements — 2026-12-21
+
+These are small initial measurements on the 48-ring checked-in book, seed 1,
+four jobs. They are not the Quantum results discussed later in this document.
+
+| Comparison | Games | Score | Reading |
+|---|---:|---:|---|
+| `greedy` vs `minimax-easy` | 16 | 16–0 | the old yardstick is saturated |
+| full root vs 28-cell/6-removal root, both 1200 ms | 8 | 7–1 | keeping every root move was clearly promising; repeat on a larger sample |
+| `fast-strong` vs `greedy` | 16 | 10–6 | +89 Elo by games (±176); pair interval [-133, +455] |
+| `fast-hard` vs `fast-strong` | 8 | 4–4 | no measured gain from 2500 ms; average move 1559 vs 787 ms |
+
+Consequently Strong ships at 1200 ms. The 16-game result establishes a useful
+first search bot, not a settled Elo rating. The next strength changes should use
+larger paired samples and recorded human games. Immediate tooling priorities are
+`blunders`, `coverage`, and `replay`; then a search-checked opening book and
+one-change-at-a-time evaluation/candidate tuning.
+
+At the time of these measurements the full suite passed: 26 files, 235 tests,
+and `npm run build` completed successfully.
+
+The sections below describe lessons and target tools from Quantum Battle. Its Elo and speed measurements are not ZERTZ results; additional example specs and search options shown there are not necessarily implemented in ZERTZ.
 
 Quantum Battle (`C:\Users\karto\Desktop\quantum battle`) started as a fork of this
 repo and grew a strong bot over September–October 2026. The two games share the

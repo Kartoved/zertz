@@ -67,6 +67,8 @@ Vitest discovers tests under `src/`, `shared/`, and `server/` (see `vitest.confi
 
 Scripts (`npx vite-node scripts/<name>.ts -- …`): `match.ts` (`--a --b --games --board=48 --jobs=4 --record --out`; never more jobs than the 4 physical cores), `book.ts` (rebuild a book), `nodes.ts` (depth, nodes and speed on one book position), `gamestats.ts` (what recorded matches say about the rules).
 
+**Current Strong baseline (2026-12-21).** `fast-strong` searches every legal root move with a 1200 ms budget. It beat `greedy` 10–6 in the first 16-game paired-opening sample on the 48 board (+89 Elo by games, still a wide pair-level interval). Full root generation beat the narrower root 7–1 over eight games; `fast-hard` (2500 ms) drew `fast-strong` 4–4 and stays a diagnostic level. Exact options, measurements, and verification commands live in `docs/BOT_LESSONS_FROM_QUANTUM.md`.
+
 **State management** (`src/store/`) — Zustand:
 - `gameStore.ts` — local game (IndexedDB persistence, game tree navigation, undo)
 - `roomStore.ts` — online game (polls backend, syncs state/tree, manages clocks and chat)

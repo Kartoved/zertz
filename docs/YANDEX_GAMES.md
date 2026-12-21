@@ -58,7 +58,7 @@ server runs `cors()` open (`server/server.js`).
 | Progress survives reload and rotation (1.9) | Already true for online games (server state). Check local games. |
 | Privacy policy and licence as text inside the game (3.5) | A screen with both. |
 | Archive ≤ 100 MB unpacked, `index.html` at root, no spaces/Cyrillic in file names (1.21, 1.22) | Zip `dist/` of the `yandex` build. |
-| "Interactive AI" forbidden (1.23) | Means generative AI; our minimax bot is not that. |
+| "Interactive AI" forbidden (1.23) | Means generative AI; our local rules-based search bot is not that. |
 
 ## Verifying the signed player (server)
 
@@ -86,9 +86,9 @@ id from a real one.
 
 Not a written rule, but it decides the game's fate: a rating of **30 or below
 for 3 weeks gets the game delisted** (2.13), and a visitor who meets an empty
-lobby leaves and rates low. The bot is parked, but the existing levels (Novice,
-Amateur) are enough for a cheap safety net: if matchmaking finds nobody in ~20 s,
-offer «Сыграть с ботом», honestly labelled as a bot.
+lobby leaves and rates low. The existing local levels (Novice, Amateur, Strong)
+provide a safety net: if matchmaking finds nobody in ~20 s, offer «Сыграть с
+ботом», honestly labelled as a bot.
 
 ## Who does what
 
