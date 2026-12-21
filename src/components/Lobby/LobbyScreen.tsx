@@ -9,6 +9,7 @@ import { formatTimeControlShort } from '../../utils/timeControl';
 import { DoorOpen, Plus, X } from 'lucide-react';
 import EmptyState from '../UI/EmptyState';
 import TimeControlIcon from '../UI/TimeControlIcon';
+import CountryBadge from '../UI/CountryBadge';
 
 interface LobbyScreenProps {
   onClose: () => void;
@@ -252,7 +253,7 @@ export default function LobbyScreen({ onClose }: LobbyScreenProps) {
                 {/* Country + name + rating */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-base leading-none">{slot.country}</span>
+                    <CountryBadge country={slot.country} size={18} />
                     <span className="font-semibold text-sm text-gray-800 dark:text-gray-100 truncate">{slot.username}</span>
                     <span className="text-xs text-gray-500 dark:text-gray-400 ml-0.5">({slot.rating})</span>
                   </div>

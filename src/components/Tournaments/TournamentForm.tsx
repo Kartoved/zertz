@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useI18n } from '../../i18n';
+import { Repeat2, Zap } from 'lucide-react';
 
 export interface TournamentFormValues {
   name: string;
@@ -92,8 +93,8 @@ export default function TournamentForm({
             ))}
           </div>
           {repeat === 'weekly' && Number.isFinite(new Date(startInput).getTime()) && (
-            <p className="text-[11px] text-gray-400 mt-1 capitalize">
-              🔁 {new Date(startInput).toLocaleDateString(undefined, { weekday: 'long' })}
+            <p className="text-[11px] text-gray-400 mt-1 capitalize flex items-center gap-1">
+              <Repeat2 size={12} />{new Date(startInput).toLocaleDateString(undefined, { weekday: 'long' })}
             </p>
           )}
         </div>
@@ -124,7 +125,7 @@ export default function TournamentForm({
       </div>
 
       <div className="flex items-center justify-between">
-        <span className="text-sm text-gray-700 dark:text-gray-300">⚡ {t.arenaBerserk}</span>
+        <span className="text-sm text-gray-700 dark:text-gray-300 inline-flex items-center gap-1.5"><Zap size={16} />{t.arenaBerserk}</span>
         <button
           onClick={() => setBerserk(b => !b)}
           className={`w-10 h-5 rounded-full transition-colors relative ${berserk ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-gray-600'}`}

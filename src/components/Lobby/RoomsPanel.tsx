@@ -8,6 +8,7 @@ import { useGameStore } from '../../store/gameStore';
 import { ArrowRight, Bot, Check, Copy, DoorOpen, LockKeyhole, Plus, Users, X } from 'lucide-react';
 import EmptyState from '../UI/EmptyState';
 import TimeControlIcon, { timeControlIconId } from '../UI/TimeControlIcon';
+import CountryBadge from '../UI/CountryBadge';
 
 interface RoomsPanelProps {
   onCreateGame: () => void;
@@ -182,7 +183,7 @@ export default function RoomsPanel({ onCreateGame, onPlayLocal, onPlayBot }: Roo
               <div key={room.id} className="flex items-center gap-3 px-4 py-3 rounded-xl bg-gray-50 dark:bg-gray-700/50 border border-gray-200 dark:border-gray-700">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5 mb-1 min-w-0">
-                    {room.creatorCountry && <span className="flex-shrink-0 text-sm leading-none">{room.creatorCountry}</span>}
+                    {room.creatorCountry && <CountryBadge country={room.creatorCountry} size={16} className="flex-shrink-0" />}
                     <span className="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate">{creatorName}</span>
                     {room.creatorRating != null && (
                       <span className="text-xs font-semibold text-indigo-500 dark:text-indigo-300 flex-shrink-0">{room.creatorRating}</span>

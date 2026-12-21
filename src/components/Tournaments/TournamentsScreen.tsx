@@ -6,6 +6,7 @@ import { useI18n } from '../../i18n';
 import { TournamentSummary } from '../../db/tournamentApi';
 import TournamentForm, { TournamentFormValues } from './TournamentForm';
 import { fmtCountdown } from './format';
+import { Clock3, Plus, Repeat2, Trophy, Zap } from 'lucide-react';
 
 function StatusPill({ status }: { status: TournamentSummary['status'] }) {
   const { t } = useI18n();
@@ -28,15 +29,15 @@ function TournamentCard({ tour, now, onOpen }: { tour: TournamentSummary; now: n
       className="w-full text-left px-4 py-3 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-indigo-400 dark:hover:border-indigo-500 transition-colors"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="font-semibold text-gray-900 dark:text-white truncate">
-          {tour.scheduleId != null && <span title={t.arenaRecurring}>🔁 </span>}{tour.name}
+        <span className="font-semibold text-gray-900 dark:text-white truncate flex items-center gap-1.5">
+          {tour.scheduleId != null && <Repeat2 size={15} className="flex-shrink-0 text-indigo-500" aria-label={t.arenaRecurring} />}{tour.name}
         </span>
         <StatusPill status={tour.status} />
       </div>
       <div className="flex items-center gap-2 mt-1.5 text-xs text-gray-500 dark:text-gray-400">
         <span className="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 font-mono">{tour.boardSize}</span>
-        <span>⏱ {base}+{inc}</span>
-        {tour.berserkEnabled && <span title="Berserk">⚡</span>}
+        <span className="inline-flex items-center gap-1"><Clock3 size={13} />{base}+{inc}</span>
+        {tour.berserkEnabled && <Zap size={14} aria-label="Berserk" />}
         <span className="ml-auto font-mono">
           {tour.status === 'scheduled' && startLabel}
           {tour.status === 'active' && `${t.arenaTimeLeft} ${fmtCountdown(tour.finishesAt, now)}`}
@@ -101,14 +102,14 @@ export default function TournamentsScreen() {
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <button onClick={() => navigate('/')} className="text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 text-xl" aria-label="Back">←</button>
-            <h1 className="text-xl font-bold text-gray-900 dark:text-white">🏆 {t.tournaments}</h1>
+            <h1 className="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2"><Trophy size={22} />{t.tournaments}</h1>
           </div>
           {user && !showCreate && (
             <button
               onClick={() => setShowCreate(true)}
               className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors"
             >
-              + {t.arenaCreate}
+              <Plus size={15} className="inline mr-1" />{t.arenaCreate}
             </button>
           )}
         </div>

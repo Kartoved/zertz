@@ -49,6 +49,7 @@ import { useTvGames } from '../Lobby/useTvGames';
 import OnlinePlayersStrip from '../Lobby/OnlinePlayersStrip';
 import IncomingChallengesBanner from './IncomingChallengesBanner';
 import TimeControlIcon from '../UI/TimeControlIcon';
+import CountryBadge from '../UI/CountryBadge';
 
 export type TimePresetId = '5+5' | '15+0' | '30+0' | '7d';
 
@@ -68,8 +69,8 @@ const EsperantoFlag = () => (
 );
 
 const LANGUAGE_BUTTONS: Array<{ code: Language; icon: React.ReactNode; label: string }> = [
-  { code: 'en', icon: '🇬🇧', label: 'English' },
-  { code: 'ru', icon: '🇷🇺', label: 'Russian' },
+  { code: 'en', icon: <CountryBadge country="GB" size={20} />, label: 'English' },
+  { code: 'ru', icon: <CountryBadge country="RU" size={20} />, label: 'Russian' },
   { code: 'eo', icon: <EsperantoFlag />, label: 'Esperanto' },
 ];
 

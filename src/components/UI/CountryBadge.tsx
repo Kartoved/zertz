@@ -1,4 +1,5 @@
-import { getCountryFlagImageUrl, normalizeCountryValue, toCountryEmoji } from '../../utils/country';
+import { getCountryFlagImageUrl, normalizeCountryValue } from '../../utils/country';
+import { Globe2, Sprout } from 'lucide-react';
 
 interface CountryBadgeProps {
   country: string | null | undefined;
@@ -23,9 +24,12 @@ export default function CountryBadge({ country, size = 18, className = '' }: Cou
     );
   }
 
+  const Icon = normalized === '🟢' ? Sprout : Globe2;
   return (
-    <span className={className}>
-      {toCountryEmoji(normalized)}
-    </span>
+    <Icon
+      size={size}
+      className={`inline-block align-middle ${className}`.trim()}
+      aria-label={normalized === '🟢' ? 'Esperantujo' : 'Earth'}
+    />
   );
 }

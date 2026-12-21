@@ -29,6 +29,8 @@ import { useCaptureSteps } from '../Board/useCaptureSteps';
 import { useActiveCaptureStep } from '../../store/captureStepView';
 import { MarbleIcon } from '../Board/marbleStyle';
 import GameResultBar from '../UI/GameResultBar';
+import CountryBadge from '../UI/CountryBadge';
+import { ArrowRight, BookOpen, CircleDot, Clock3, Eye, Flag, FlaskConical, Link2, Menu, MessageCircle, Moon, Play, Sun, Trophy, X, Zap } from 'lucide-react';
 
 const noop = () => {};
 
@@ -432,7 +434,7 @@ export function RoomScreen() {
                 title={t.deleteVariant}
                 className="flex-shrink-0 text-red-500 hover:text-red-600 px-1"
               >
-                ✕
+                <X size={18} />
               </button>
             </div>
             {n.children.length > 0 && renderAnalysisNodes(n.children, depth + 1)}
@@ -447,7 +449,7 @@ export function RoomScreen() {
         onClick={handleArmSubtree}
         className="w-full px-3 py-2 rounded bg-green-500 hover:bg-green-600 text-white font-bold text-sm flex items-center justify-center gap-1.5"
       >
-        ⚡ {t.armFromAnalysis}
+        <Zap size={15} className="inline mr-1.5" />{t.armFromAnalysis}
       </button>
       <div className="mt-1.5 text-[10px] text-gray-500 dark:text-gray-400 leading-snug">
         {t.armFromAnalysisHint}
@@ -464,7 +466,7 @@ export function RoomScreen() {
       {premoves && premoves.children.length > 0 && (
         <div className="mt-3 flex items-center justify-between border-t border-gray-200 dark:border-gray-700 pt-2">
           <span className="text-[11px] text-green-600 dark:text-green-400 font-medium">
-            ⚡ {t.premoveArmedCount.replace('{n}', String(premoves.children.length))}
+            <Zap size={15} className="inline mr-1.5" />{t.premoveArmedCount.replace('{n}', String(premoves.children.length))}
           </span>
           <button
             type="button"
@@ -528,7 +530,7 @@ export function RoomScreen() {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
             {isMine && <span className="text-[10px] bg-green-500 text-white px-1 py-0.5 rounded leading-none">{t.you}</span>}
-            {country && <span className="shrink-0 text-sm leading-none">{country}</span>}
+            {country && <CountryBadge country={country} size={16} className="shrink-0" />}
             {isAuthed && userId ? (
               <button
                 type="button"
@@ -591,15 +593,15 @@ export function RoomScreen() {
       </button>
       {canGiveTime && <button type="button" onClick={handleAddTime} disabled={addTimeCooldown} title={t.addTime} aria-label={t.addTime}
         className="flex-1 min-h-11 px-3 py-2 text-sm rounded-lg bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-200 hover:bg-blue-200 dark:hover:bg-blue-800 disabled:opacity-40 disabled:cursor-default">
-        ⏱ {addTimeLabel}
+        <Clock3 size={15} className="inline mr-1.5" />{addTimeLabel}
       </button>}
       <button type="button" onClick={() => setShowSurrenderConfirm(true)}
         className={`min-h-11 px-2 py-2 text-sm rounded-lg bg-red-500 hover:bg-red-600 text-white ${canGiveTime ? 'lg:col-span-2' : ''}`}>
-        🏳️ {t.surrender}
+        <Flag size={15} className="inline mr-1.5" />{t.surrender}
       </button>
       {isAuthed && isCorrespondence && <button type="button" onClick={enterAnalysis}
         className="col-span-full min-h-11 px-3 py-2 text-sm rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-amber-900/70">
-        🔬 {t.analysis}
+        <FlaskConical size={15} className="inline mr-1.5" />{t.analysis}
       </button>}
     </div>
   ) : null;
@@ -694,7 +696,7 @@ export function RoomScreen() {
               title={t.arenaBerserkHint}
               className="pointer-events-auto px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-bold shadow-lg animate-pulse"
             >
-              ⚡ {t.arenaBerserkBtn}
+              <Zap size={15} className="inline mr-1.5" />{t.arenaBerserkBtn}
             </button>
           )}
           {state.winner && (
@@ -717,7 +719,7 @@ export function RoomScreen() {
               className="md:hidden px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg"
               title={showMobileHeaderMenu ? t.closeMenu : t.openMenu}
             >
-              {showMobileHeaderMenu ? '✕' : '☰'}
+              {showMobileHeaderMenu ? <X size={19} /> : <Menu size={19} />}
             </button>
             <button
               onClick={() => navigate('/')}
@@ -730,7 +732,7 @@ export function RoomScreen() {
                 onClick={() => navigate(`/tournaments/${tournamentId}`)}
                 className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 text-sm font-semibold whitespace-nowrap"
               >
-                🏆 {t.arenaBackToArena}
+                <Trophy size={15} className="inline mr-1.5" />{t.arenaBackToArena}
               </button>
             )}
             <h1 className="text-lg md:text-xl font-bold text-gray-800 dark:text-gray-200">
@@ -740,7 +742,7 @@ export function RoomScreen() {
               title={t.timeControl}
               className="px-2 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200"
             >
-              ⏱ {timeControlLabel}
+              <Clock3 size={14} className="inline mr-1.5" />{timeControlLabel}
             </span>
           </div>
 
@@ -753,26 +755,26 @@ export function RoomScreen() {
               onClick={() => setShowRulesModal(true)}
               className="px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
             >
-              📘 {t.roomRules}
+              <BookOpen size={15} className="inline mr-1.5" />{t.roomRules}
             </button>
             <button
               onClick={toggleDarkMode}
               className="px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
               title={isDarkMode ? t.lightMode : t.darkMode}
             >
-              {isDarkMode ? '☀️' : '🌙'}
+              {isDarkMode ? <Sun size={17} /> : <Moon size={17} />}
             </button>
           </div>
           <MoreGameActions getZip={getZip} getZen={getZen}>
             <button type="button" onClick={copyLink}
               className="w-full min-h-11 px-3 py-2 text-left rounded-lg text-sm text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700">
-              {copied ? t.copied : `🔗 ${t.copyRoomLink}`}
+              {copied ? t.copied : <span className="inline-flex items-center gap-1.5"><Link2 size={14} />{t.copyRoomLink}</span>}
             </button>
             {isAuthed && <SaveToStudy state={boardState} getGame={getStudyGame}
               className="w-full min-h-11 px-3 py-2 text-left rounded-lg text-sm text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-700" />}
             {canCancel && <button type="button" onClick={() => cancelGame()}
               className="w-full min-h-11 px-3 py-2 text-left rounded-lg text-sm text-orange-700 dark:text-orange-300 hover:bg-orange-50 dark:hover:bg-gray-700">
-              ✕ {t.cancelGame}
+              <X size={15} className="inline mr-1.5" />{t.cancelGame}
             </button>}
           </MoreGameActions>
         </div>
@@ -815,13 +817,13 @@ export function RoomScreen() {
                 }}
                 className="px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg"
               >
-                📘 {t.roomRules}
+                <BookOpen size={15} className="inline mr-1.5" />{t.roomRules}
               </button>
               <button
                 onClick={copyLink}
                 className="px-3 py-1.5 text-sm bg-green-500 text-white rounded-lg"
               >
-                {copied ? t.copied : `🔗 ${t.copyRoomLink}`}
+                {copied ? t.copied : <span className="inline-flex items-center gap-1.5"><Link2 size={14} />{t.copyRoomLink}</span>}
               </button>
               <button
                 onClick={() => {
@@ -830,7 +832,7 @@ export function RoomScreen() {
                 }}
                 className="px-3 py-1.5 text-sm bg-blue-500 text-white rounded-lg"
               >
-                💬 {t.chat}
+                <MessageCircle size={15} className="inline mr-1.5" />{t.chat}
               </button>
             </div>
           </div>
@@ -849,7 +851,7 @@ export function RoomScreen() {
           }`}>
             <div className="flex items-center gap-2 mb-1">
               {myPlayer === 1 && <span className="text-xs bg-green-500 text-white px-1.5 py-0.5 rounded">{t.you}</span>}
-              {user1Country && <span className="shrink-0 text-sm leading-none">{user1Country}</span>}
+              {user1Country && <CountryBadge country={user1Country} size={16} className="shrink-0" />}
               {isAuthed ? (
                 <button
                   type="button"
@@ -914,7 +916,7 @@ export function RoomScreen() {
           }`}>
             <div className="flex items-center gap-2 mb-1">
               {myPlayer === 2 && <span className="text-xs bg-green-500 text-white px-1.5 py-0.5 rounded">{t.you}</span>}
-              {user2Country && <span className="shrink-0 text-sm leading-none">{user2Country}</span>}
+              {user2Country && <CountryBadge country={user2Country} size={16} className="shrink-0" />}
               {isAuthed ? (
                 <button
                   type="button"
@@ -974,7 +976,7 @@ export function RoomScreen() {
           {/* Spectator badge — visible to anyone watching, even anonymous */}
           {isSpectator && (
             <div className="col-span-1 sm:col-span-2 lg:col-span-1 px-3 py-2 bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 rounded-lg text-center text-sm text-yellow-700 dark:text-yellow-300 font-medium">
-              👁 {t.youAreSpectator}
+              <Eye size={14} className="inline mr-1.5" />{t.youAreSpectator}
             </div>
           )}
 
@@ -985,10 +987,10 @@ export function RoomScreen() {
             <div className="col-span-1 sm:col-span-2 lg:col-span-1 p-3 bg-white dark:bg-gray-800 rounded-lg space-y-2">
               {isAnalyzing && (
                 <div className="px-2 py-1.5 rounded-md bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-semibold text-center">
-                  <div>🔬 {t.analysisMode}</div>
+                  <div className="flex items-center gap-1.5"><FlaskConical size={15} />{t.analysisMode}</div>
                   {boardState.winner && boardState.winner !== 'cancelled' ? (
                     <div className="mt-1 text-[11px] font-normal text-amber-700 dark:text-amber-300">
-                      🏆 {boardState.winner === 'player1' ? safePlayerNames.player1 : safePlayerNames.player2}
+                      <Trophy size={16} className="inline mr-1.5" />{boardState.winner === 'player1' ? safePlayerNames.player1 : safePlayerNames.player2}
                     </div>
                   ) : (
                     <div className="mt-1 text-[11px] font-normal text-amber-700 dark:text-amber-300">
@@ -1035,7 +1037,7 @@ export function RoomScreen() {
                   onClick={enterAnalysis}
                   className="w-full px-3 py-1.5 text-sm rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-amber-900/70 transition-colors"
                 >
-                  🔬 {t.analysis}
+                  <FlaskConical size={15} className="inline mr-1.5" />{t.analysis}
                 </button>
               )}
               <SaveToStudy state={boardState} getGame={getStudyGame} />
@@ -1070,7 +1072,7 @@ export function RoomScreen() {
           {/* Spectator badge (mobile) */}
           {isSpectator && (
             <div className="lg:hidden mx-3 mt-1 px-2 py-1 bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 rounded text-center text-xs text-yellow-700 dark:text-yellow-300 font-medium">
-              👁 {t.youAreSpectator}
+              <Eye size={14} className="inline mr-1.5" />{t.youAreSpectator}
             </div>
           )}
           {/* Game result (replaces the old blocking winner popup) */}
@@ -1173,7 +1175,7 @@ export function RoomScreen() {
                        flex items-center justify-center transition-colors"
             title={chatCollapsed ? t.expandChat : t.collapseChat}
           >
-            {chatCollapsed ? '💬' : '→'}
+            {chatCollapsed ? <MessageCircle size={17} /> : <ArrowRight size={17} />}
           </button>
           {!chatCollapsed && (
             <>
@@ -1298,7 +1300,7 @@ export function RoomScreen() {
         <div className="fixed inset-0 bg-black/50 z-[80] flex items-center justify-center p-4">
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-sm w-full overflow-hidden">
             <div className="p-5 text-center">
-              <div className="text-2xl mb-2">♟</div>
+              <CircleDot size={28} className="mx-auto mb-2" />
               <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1">{t.joinSeatTitle}</h2>
               <p className="text-sm text-gray-600 dark:text-gray-300 mb-5">{t.joinSeatPrompt}</p>
               <div className="flex gap-3">
@@ -1307,14 +1309,14 @@ export function RoomScreen() {
                   onClick={declineSeat}
                   className="flex-1 py-2 px-4 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg font-semibold hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
                 >
-                  👁 {t.watchGame}
+                  <Eye size={15} className="inline mr-1.5" />{t.watchGame}
                 </button>
                 <button
                   type="button"
                   onClick={claimSeat}
                   className="flex-1 py-2 px-4 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-semibold transition-colors"
                 >
-                  ▶ {t.joinAsPlayer}
+                  <Play size={15} className="inline mr-1.5" />{t.joinAsPlayer}
                 </button>
               </div>
             </div>
@@ -1324,7 +1326,7 @@ export function RoomScreen() {
 
       {liveMoveToast && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[90] px-4 py-2 bg-amber-500 text-white rounded-lg shadow-lg text-sm font-medium animate-pulse pointer-events-none">
-          ⚡ {t.liveMoveDuringAnalysis}
+          <Zap size={16} className="inline mr-1.5" />{t.liveMoveDuringAnalysis}
         </div>
       )}
 
@@ -1337,7 +1339,7 @@ export function RoomScreen() {
             aria-label={t.close}
             className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded hover:bg-white/20 text-white/90 text-base leading-none"
           >
-            ✕
+            <X size={18} />
           </button>
         </div>
       )}
@@ -1352,7 +1354,7 @@ export function RoomScreen() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start gap-3 mb-4">
-              <span className="text-2xl flex-shrink-0">⚡</span>
+              <Zap size={24} className="flex-shrink-0" />
               <p className="text-sm text-gray-800 dark:text-gray-200 leading-snug">{premoveDialog.message}</p>
             </div>
             <div className="flex justify-end gap-2">
@@ -1424,7 +1426,7 @@ export function RoomScreen() {
       {!isAnalyzing && !state.winner && !isSpectator && premoves && premoves.children.length > 0 &&
         state.currentPlayer !== myPlayerStr && (
         <div className="fixed bottom-24 lg:bottom-6 right-4 z-[80] px-3 py-1.5 bg-indigo-600/90 text-white rounded-full shadow-lg text-xs font-medium flex items-center gap-1 pointer-events-none">
-          ⚡ {t.premoveArmed}
+          <Zap size={15} className="inline mr-1.5" />{t.premoveArmed}
         </div>
       )}
 
@@ -1440,7 +1442,7 @@ export function RoomScreen() {
                 onClick={() => setShowRulesModal(false)}
                 className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
               >
-                ✕
+                <X size={18} />
               </button>
             </div>
             <div className="p-4 overflow-y-auto">

@@ -1,5 +1,6 @@
 import { useI18n } from '../../i18n';
 import RulesContent from '../UI/RulesContent';
+import { X } from 'lucide-react';
 
 interface RulesModalProps {
   onClose: () => void;
@@ -19,8 +20,9 @@ export default function RulesModal({ onClose }: RulesModalProps) {
           <button
             onClick={onClose}
             className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+            aria-label={t.close}
           >
-            ✕
+            <X size={20} />
           </button>
         </div>
         <div className="p-4 overflow-y-auto">

@@ -4,6 +4,7 @@ import CountryBadge from '../UI/CountryBadge';
 import { normalizeCountryValue } from '../../utils/country';
 import { useI18n } from '../../i18n';
 import { getCountryOptions } from '../../utils/country';
+import { ChevronDown, ChevronUp, Pencil, X } from 'lucide-react';
 
 const SPECIAL_CHARS = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/;
 
@@ -106,8 +107,9 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
           <button
             onClick={onClose}
             className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+            aria-label={t.close}
           >
-            ✕
+            <X size={20} />
           </button>
         </div>
 
@@ -165,7 +167,7 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
                 onClick={() => setIsEditingQuote(!isEditingQuote)}
                 className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
               >
-                ✎
+                <Pencil size={16} />
               </button>
             </div>
 
@@ -243,7 +245,7 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
                   <CountryBadge country={country} size={20} />
                   {countries.find((c) => c.code === country)?.name || t.chooseCountry}
                 </span>
-                <span className="text-gray-500">{isCountryDropdownOpen ? '▴' : '▾'}</span>
+                {isCountryDropdownOpen ? <ChevronUp size={16} className="text-gray-500" /> : <ChevronDown size={16} className="text-gray-500" />}
               </button>
 
               {isCountryDropdownOpen && (

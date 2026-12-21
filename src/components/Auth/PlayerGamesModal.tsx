@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useI18n, getWinTypeLabel } from '../../i18n';
 import { listPublicGames } from '../../db/gamesApi';
 import { getActiveRooms } from '../../db/roomsApi';
+import { Eye, X } from 'lucide-react';
 
 type GameSummary = {
   id: string;
@@ -90,7 +91,7 @@ export default function PlayerGamesModal({ username, onClose }: PlayerGamesModal
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full max-h-[80vh] overflow-hidden flex flex-col">
         <div className="p-4 border-b dark:border-gray-700 flex justify-between items-center">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white truncate pr-2">{title}</h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">✕</button>
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" aria-label={t.close}><X size={20} /></button>
         </div>
 
         {/* Tabs */}
@@ -189,8 +190,8 @@ export default function PlayerGamesModal({ username, onClose }: PlayerGamesModal
                         {renderWinner(game)}
                       </div>
                       {!game.winner && (
-                        <div className="text-xs text-blue-500 dark:text-blue-400 font-medium mt-0.5">
-                          👁 {t.watchGame}
+                        <div className="text-xs text-blue-500 dark:text-blue-400 font-medium mt-0.5 flex items-center justify-end gap-1">
+                          <Eye size={13} />{t.watchGame}
                         </div>
                       )}
                       <div className="text-xs text-gray-400">

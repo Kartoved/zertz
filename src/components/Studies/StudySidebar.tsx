@@ -4,6 +4,7 @@ import { StudyTreeNode } from '../../db/studiesApi';
 import { useI18n } from '../../i18n';
 import TextInputModal from './TextInputModal';
 import ConfirmModal from '../UI/ConfirmModal';
+import { ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, Pencil, Plus, X } from 'lucide-react';
 
 interface StudySidebarProps {
   currentId: number | null;
@@ -89,7 +90,7 @@ export default function StudySidebar({ currentId, onOpen, onNew, nodes, readOnly
             onClick={(e) => { e.stopPropagation(); if (children.length) toggleExpand(n.id); }}
             className={`w-4 h-5 flex items-center justify-center text-[10px] text-gray-400 flex-shrink-0 ${children.length ? '' : 'invisible'}`}
           >
-            {isOpen ? '▼' : '▶'}
+            {isOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
           </button>
           <button
             type="button"
@@ -102,11 +103,11 @@ export default function StudySidebar({ currentId, onOpen, onNew, nodes, readOnly
           {!readOnly && (
           <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
             <button type="button" title={t.studyNewChild} onClick={(e) => { e.stopPropagation(); onNew?.(n.id); }}
-              className="w-5 h-5 flex items-center justify-center rounded text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-600">+</button>
+              className="w-5 h-5 flex items-center justify-center rounded text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-600"><Plus size={13} /></button>
             <button type="button" title={t.studyRename} onClick={(e) => { e.stopPropagation(); handleRename(n); }}
-              className="w-5 h-5 flex items-center justify-center rounded text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-600 text-xs">✎</button>
+              className="w-5 h-5 flex items-center justify-center rounded text-gray-500 hover:bg-gray-200 dark:hover:bg-gray-600"><Pencil size={12} /></button>
             <button type="button" title={t.studyDelete} onClick={(e) => { e.stopPropagation(); handleDelete(n); }}
-              className="w-5 h-5 flex items-center justify-center rounded text-red-500 hover:bg-red-100 dark:hover:bg-red-900/40 text-xs">✕</button>
+              className="w-5 h-5 flex items-center justify-center rounded text-red-500 hover:bg-red-100 dark:hover:bg-red-900/40"><X size={13} /></button>
           </div>
           )}
         </div>
@@ -142,7 +143,7 @@ export default function StudySidebar({ currentId, onOpen, onNew, nodes, readOnly
               title={allCollapsed ? t.studyExpandAll : t.studyCollapseAll}
               className="px-2 py-1 rounded-md text-xs font-semibold bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
             >
-              {allCollapsed ? '⇊' : '⇈'}
+              {allCollapsed ? <ChevronsUpDown size={14} className="inline" /> : <ChevronsDownUp size={14} className="inline" />}
             </button>
           )}
           {!readOnly && (
@@ -152,7 +153,7 @@ export default function StudySidebar({ currentId, onOpen, onNew, nodes, readOnly
             onClick={() => onNew?.(null)}
             className="px-2 py-1 rounded-md text-sm font-semibold bg-indigo-500 hover:bg-indigo-600 text-white"
           >
-            + {t.studyNew}
+            <Plus size={14} className="inline mr-1" />{t.studyNew}
           </button>
           </>
           )}

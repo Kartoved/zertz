@@ -10,6 +10,7 @@ import { usePressToActivate } from '../../utils/pressToActivate';
 import { ChevronLeft, ChevronRight, Tv } from 'lucide-react';
 import EmptyState from '../UI/EmptyState';
 import TimeControlIcon, { timeControlIconId } from '../UI/TimeControlIcon';
+import CountryBadge from '../UI/CountryBadge';
 
 const AUTO_ADVANCE_MS = 18000;
 const REPLAY_STEP_MS = 1200;
@@ -48,7 +49,7 @@ function PlayersRow({
 }) {
   const Side = ({ name, rating, country }: { name: string; rating: number | null; country: string | null }) => (
     <div className="flex items-center gap-1 min-w-0">
-      {country && <span className="flex-shrink-0 text-sm leading-none">{country}</span>}
+      {country && <CountryBadge country={country} size={16} className="flex-shrink-0" />}
       <span className="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate">{name}</span>
       {rating != null && <span className="text-xs font-semibold text-indigo-500 dark:text-indigo-300 flex-shrink-0">{rating}</span>}
     </div>

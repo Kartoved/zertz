@@ -4,6 +4,7 @@ import { createInitialState, cloneState } from '../../game/GameEngine';
 import { GameState, MarbleColor, Player } from '../../game/types';
 import { useI18n } from '../../i18n';
 import { MarbleIcon } from '../Board/marbleStyle';
+import { Circle, Eraser, X } from 'lucide-react';
 
 type Brush = MarbleColor | 'erase' | 'ring';
 
@@ -142,7 +143,7 @@ export default function PositionEditorModal({ onClose, onCreate, initialTitle = 
       >
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t.editorTitle}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-xl leading-none">✕</button>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" aria-label={t.close}><X size={20} /></button>
         </div>
 
         <div className="flex flex-col lg:flex-row gap-4">
@@ -156,8 +157,8 @@ export default function PositionEditorModal({ onClose, onCreate, initialTitle = 
               {(['white', 'gray', 'black'] as MarbleColor[]).map(c =>
                 <span key={c}>{brushBtn(c, <><Swatch color={c} /><span className="text-xs text-gray-500">{state.reserve[c]}</span></>, c)}</span>
               )}
-              {brushBtn('erase', <span>∅</span>, t.editorEraseMarble)}
-              {brushBtn('ring', <span>⭕</span>, t.editorToggleRing)}
+              {brushBtn('erase', <Eraser size={18} />, t.editorEraseMarble)}
+              {brushBtn('ring', <Circle size={18} />, t.editorToggleRing)}
             </div>
           </div>
 

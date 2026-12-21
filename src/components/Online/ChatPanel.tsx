@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useRoomStore } from '../../store/roomStore';
 import { useI18n } from '../../i18n';
 import { GameNode } from '../../game/types';
+import { Eye, SendHorizontal } from 'lucide-react';
 
 interface ChatPanelProps {
   inputBottomOffset?: number;
@@ -205,7 +206,7 @@ export function ChatPanel({ inputBottomOffset = 0 }: ChatPanelProps) {
                          hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed
                          transition-colors"
             >
-              →
+              <SendHorizontal size={17} />
             </button>
           </div>
         </div>
@@ -214,7 +215,7 @@ export function ChatPanel({ inputBottomOffset = 0 }: ChatPanelProps) {
           className="p-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 text-center text-xs text-gray-400 dark:text-gray-500"
           style={inputBottomOffset > 0 ? { position: 'sticky', bottom: `${inputBottomOffset}px`, zIndex: 10 } : undefined}
         >
-          👁 {t.youAreSpectator}
+          <span className="inline-flex items-center justify-center gap-1.5"><Eye size={14} />{t.youAreSpectator}</span>
         </div>
       )}
     </div>

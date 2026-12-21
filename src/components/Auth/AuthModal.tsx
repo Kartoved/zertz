@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { useI18n } from '../../i18n';
 import { requestMagicLink } from '../../db/authApi';
+import { Check, Eye, EyeOff, X } from 'lucide-react';
 
 const SPECIAL_CHARS = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/;
 
@@ -126,8 +127,9 @@ export default function AuthModal({ onClose }: AuthModalProps) {
           <button
             onClick={onClose}
             className="px-4 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+            aria-label={t.close}
           >
-            ✕
+            <X size={20} />
           </button>
         </div>
 
@@ -171,7 +173,7 @@ export default function AuthModal({ onClose }: AuthModalProps) {
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700
                     dark:hover:text-gray-300 text-sm px-1"
                 >
-                  {showPassword ? '🙈' : '👁'}
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
             </div>
@@ -237,8 +239,8 @@ export default function AuthModal({ onClose }: AuthModalProps) {
               </div>
 
               {magicSent ? (
-                <div className="text-center text-sm text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 rounded-lg px-3 py-3">
-                  ✓ {t.magicLinkSent}
+                <div className="text-center text-sm text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 rounded-lg px-3 py-3 flex items-center justify-center gap-2">
+                  <Check size={16} />{t.magicLinkSent}
                 </div>
               ) : (
                 <div className="space-y-2">

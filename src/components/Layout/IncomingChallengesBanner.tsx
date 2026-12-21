@@ -6,6 +6,7 @@ import { useI18n } from '../../i18n';
 import { formatTimeControl } from '../../utils/timeControl';
 import { Swords } from 'lucide-react';
 import TimeControlIcon, { timeControlIconId } from '../UI/TimeControlIcon';
+import CountryBadge from '../UI/CountryBadge';
 
 // Prominent menu banner for pending incoming challenges so they aren't missed
 // behind the header icon. Self-contained: polls, and accepts/declines inline
@@ -72,7 +73,7 @@ export default function IncomingChallengesBanner() {
           >
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5 text-sm font-semibold text-gray-800 dark:text-gray-100 min-w-0">
-                {c.fromCountry && <span className="flex-shrink-0 leading-none">{c.fromCountry}</span>}
+                {c.fromCountry && <CountryBadge country={c.fromCountry} size={16} className="flex-shrink-0" />}
                 <span className="truncate">{c.fromUsername}</span>
                 <span className="text-xs text-indigo-500 dark:text-indigo-300 flex-shrink-0">{c.fromRating}</span>
               </div>

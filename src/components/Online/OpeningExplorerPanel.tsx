@@ -6,6 +6,7 @@ import { lookupExplorerPosition, ExplorerLookupResult } from '../../db/explorerA
 import { canonicalizeState, decanonicalizeMove } from '../../../shared/explorer/canonicalize.js';
 import { hashPosition } from '../../../shared/explorer/hash.js';
 import type { Move } from '../../game/types';
+import { BookOpen, Check } from 'lucide-react';
 
 /**
  * Opening-explorer panel — visible only inside analysis mode. Watches the
@@ -100,8 +101,8 @@ export default function OpeningExplorerPanel() {
   return (
     <div className="col-span-1 sm:col-span-2 lg:col-span-1 p-3 bg-white dark:bg-gray-800 rounded-lg space-y-2">
       <div className="flex items-center justify-between">
-        <div className="text-xs font-semibold text-gray-700 dark:text-gray-200">
-          📚 {t.openingExplorer}
+        <div className="text-xs font-semibold text-gray-700 dark:text-gray-200 flex items-center gap-1.5">
+          <BookOpen size={14} />{t.openingExplorer}
         </div>
         {user && (
           <button
@@ -114,7 +115,7 @@ export default function OpeningExplorerPanel() {
             }`}
             title={t.explorerFilterMineHint}
           >
-            {filterMine ? `✓ ${t.explorerOnlyMine}` : t.explorerOnlyMine}
+            <span className="inline-flex items-center gap-1">{filterMine && <Check size={11} />}{t.explorerOnlyMine}</span>
           </button>
         )}
       </div>

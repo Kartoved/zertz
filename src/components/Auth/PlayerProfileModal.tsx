@@ -10,6 +10,7 @@ import { createRootNode } from '../../utils/gameTreeUtils';
 import { serializeState, serializeTree } from '../../db/apiClient';
 import PlayerGamesModal from './PlayerGamesModal';
 import { TimePresetId, FISCHER_PRESETS, TIME_CONTROLS } from '../Layout/MainMenu';
+import { ClipboardList, X } from 'lucide-react';
 
 interface PlayerProfileModalProps {
   playerId: number;
@@ -134,7 +135,7 @@ export default function PlayerProfileModal({ playerId, onClose }: PlayerProfileM
             <CountryBadge country={profile.country} />
             {profile.username}
           </h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">✕</button>
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" aria-label={t.close}><X size={20} /></button>
         </div>
 
         <div className="p-4 space-y-4">
@@ -192,9 +193,9 @@ export default function PlayerProfileModal({ playerId, onClose }: PlayerProfileM
           <div className="flex gap-2 flex-wrap">
             <button
               onClick={() => setShowPlayerGames(true)}
-              className="flex-1 py-2 px-4 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-lg font-medium transition-colors"
+              className="flex-1 py-2 px-4 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 rounded-lg font-medium transition-colors inline-flex items-center justify-center gap-2"
             >
-              📋 {t.viewGamesBtn}
+              <ClipboardList size={17} />{t.viewGamesBtn}
             </button>
             {!isMe && user && (
               <button

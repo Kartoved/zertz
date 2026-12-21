@@ -2,6 +2,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useI18n } from '../../i18n';
 import { getAllPosts } from '../../blog/loader';
 import { useUIStore } from '../../store/uiStore';
+import { Moon, Pin, Sun } from 'lucide-react';
 
 function formatDate(iso: string, locale: string): string {
   if (!iso) return '';
@@ -38,7 +39,7 @@ export default function BlogList() {
             className="px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
             title={isDarkMode ? t.lightMode : t.darkMode}
           >
-            {isDarkMode ? '☀️' : '🌙'}
+            {isDarkMode ? <Sun size={17} /> : <Moon size={17} />}
           </button>
         </div>
       </header>
@@ -56,7 +57,7 @@ export default function BlogList() {
                 >
                   <div className="flex items-start justify-between gap-3 mb-1">
                     <h2 className="text-base md:text-lg font-bold text-gray-900 dark:text-white">
-                      {post.pinned && <span className="mr-1.5 text-amber-500">📌</span>}
+                      {post.pinned && <Pin size={15} className="inline mr-1.5 text-amber-500" />}
                       {post.title[lang]}
                     </h2>
                     <span className="text-xs text-gray-400 dark:text-gray-500 flex-shrink-0 mt-1">

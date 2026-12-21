@@ -4,6 +4,7 @@ import { useAuthStore } from '../../store/authStore';
 import { useI18n } from '../../i18n';
 import OnlineIndicator from '../UI/OnlineIndicator';
 import PlayerProfileModal from '../Auth/PlayerProfileModal';
+import CountryBadge from '../UI/CountryBadge';
 
 // Compact online-players strip for the top of the chat column — a header count
 // plus a horizontally-scrolling row of clickable name chips. Keeps the chat
@@ -49,7 +50,7 @@ export default function OnlinePlayersStrip() {
                 >
                   <OnlineIndicator online lastSeenMs={p.lastSeenMs} />
                   <span className="text-xs text-gray-800 dark:text-gray-100 max-w-[6rem] truncate">
-                    {p.country && <span className="mr-0.5">{p.country}</span>}
+                    {p.country && <CountryBadge country={p.country} size={13} className="mr-0.5" />}
                     {p.username}
                   </span>
                 </button>

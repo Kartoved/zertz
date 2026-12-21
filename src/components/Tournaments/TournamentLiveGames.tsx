@@ -5,6 +5,7 @@ import { deserializeState } from '../../db/apiClient';
 import { usePressToActivate } from '../../utils/pressToActivate';
 import { useI18n } from '../../i18n';
 import { TournamentLiveGame } from '../../db/tournamentApi';
+import { Zap } from 'lucide-react';
 
 function LiveGameCard({ game }: { game: TournamentLiveGame }) {
   const navigate = useNavigate();
@@ -19,7 +20,7 @@ function LiveGameCard({ game }: { game: TournamentLiveGame }) {
 
   const Player = ({ side }: { side: 'player1' | 'player2' }) => (
     <span className="flex items-center gap-1 min-w-0">
-      {game.berserk[side] && <span title="berserk">⚡</span>}
+      {game.berserk[side] && <Zap size={12} className="flex-shrink-0" aria-label="Berserk" />}
       <span className="truncate">{game.playerNames[side]}</span>
       {game.ratings[side] != null && <span className="text-gray-400">({game.ratings[side]})</span>}
     </span>

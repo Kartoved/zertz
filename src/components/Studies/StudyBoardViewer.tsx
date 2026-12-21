@@ -27,6 +27,7 @@ import { MarbleIcon } from '../Board/marbleStyle';
 import { useCaptureStepView, stepBack, stepForward, navigateWhole, useActiveCaptureStep } from '../../store/captureStepView';
 import OnlineChallengeModal from '../Layout/OnlineChallengeModal';
 import { useAuthStore } from '../../store/authStore';
+import { Bot, Check, ChevronLeft, ChevronRight, Eye, EyeOff, Pencil, Save, SkipBack, SkipForward, Swords, Target, Trash2, Trophy, Undo2 } from 'lucide-react';
 
 const noop = () => {};
 
@@ -353,7 +354,7 @@ export default function StudyBoardViewer({ study, onSaveTree }: { study: StudyNo
   };
 
   const phaseLabel = boardState.winner
-    ? '🏆'
+    ? <Trophy size={15} aria-label={t.winner} />
     : boardState.phase === 'placement' ? t.phasePlacement
     : boardState.phase === 'ringRemoval' ? t.phaseRingRemoval
     : boardState.phase === 'capture' ? t.phaseCapture : '';
@@ -375,12 +376,12 @@ export default function StudyBoardViewer({ study, onSaveTree }: { study: StudyNo
                   : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
               }`}
             >
-              {training ? `🙈 ${t.studyTrainingHidden}` : `🎯 ${t.studyTraining}`}
+              <span className="inline-flex items-center gap-1">{training ? <EyeOff size={12} /> : <Target size={12} />}{training ? t.studyTrainingHidden : t.studyTraining}</span>
             </button>
           </div>
           {canEdit ? (
-            <span className="text-[11px] text-gray-400 dark:text-gray-500">
-              {saving || dirty ? `💾 ${t.studySaving}` : `✓ ${t.studySaved}`}
+            <span className="text-[11px] text-gray-400 dark:text-gray-500 inline-flex items-center gap-1">
+              {saving || dirty ? <Save size={12} /> : <Check size={12} />}{saving || dirty ? t.studySaving : t.studySaved}
             </span>
           ) : dirty ? (
             <button
@@ -388,7 +389,7 @@ export default function StudyBoardViewer({ study, onSaveTree }: { study: StudyNo
               onClick={() => reinit(study.treeJson)}
               className="text-xs font-medium px-2 py-1 rounded-md bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/60"
             >
-              ↩ {t.studyResetLine}
+              <Undo2 size={13} className="inline mr-1" />{t.studyResetLine}
             </button>
           ) : null}
         </div>
@@ -423,11 +424,11 @@ export default function StudyBoardViewer({ study, onSaveTree }: { study: StudyNo
           />
         </div>
         <div className="flex items-center justify-center gap-2 mt-3">
-          <NavBtn onClick={() => navigateTo(rootRef.current)} disabled={currentNode === rootRef.current}>⏮</NavBtn>
-          <NavBtn onClick={() => currentNode.parent && navigateTo(currentNode.parent)} disabled={!currentNode.parent}>◀</NavBtn>
+          <NavBtn onClick={() => navigateTo(rootRef.current)} disabled={currentNode === rootRef.current}><SkipBack size={17} /></NavBtn>
+          <NavBtn onClick={() => currentNode.parent && navigateTo(currentNode.parent)} disabled={!currentNode.parent}><ChevronLeft size={18} /></NavBtn>
           {/* Forward navigation hidden in training — it would reveal the solution. */}
-          <NavBtn onClick={() => !training && currentNode.children[0] && navigateTo(currentNode.children[0])} disabled={training || !currentNode.children[0]}>▶</NavBtn>
-          <NavBtn onClick={() => !training && navigateTo(findDeepestMainLine(rootRef.current))} disabled={training}>⏭</NavBtn>
+          <NavBtn onClick={() => !training && currentNode.children[0] && navigateTo(currentNode.children[0])} disabled={training || !currentNode.children[0]}><ChevronRight size={18} /></NavBtn>
+          <NavBtn onClick={() => !training && navigateTo(findDeepestMainLine(rootRef.current))} disabled={training}><SkipForward size={17} /></NavBtn>
         </div>
         <div className={`${training ? 'hidden' : 'hidden sm:flex'} items-center justify-center gap-3 mt-2`}>
           <span className="text-[11px] text-gray-400 dark:text-gray-500">{t.studyDrawHint}</span>
@@ -437,7 +438,7 @@ export default function StudyBoardViewer({ study, onSaveTree }: { study: StudyNo
               onClick={() => setConfirmClearAll(true)}
               className="text-[11px] px-2 py-0.5 rounded-md bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
             >
-              🧹 {t.studyClearAllShapes}
+              <Trash2 size={12} className="inline mr-1" />{t.studyClearAllShapes}
             </button>
           ) : null}
         </div>
@@ -462,7 +463,7 @@ export default function StudyBoardViewer({ study, onSaveTree }: { study: StudyNo
       <div className="lg:w-72 flex-shrink-0 flex flex-col gap-3">
         <div className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-2 max-h-[360px] overflow-y-auto">
           {training ? (
-            <p className="text-xs text-gray-400 dark:text-gray-500 py-6 text-center">🙈 {t.studyTrainingHidden}</p>
+            <p className="text-xs text-gray-400 dark:text-gray-500 py-6 text-center flex items-center justify-center gap-1.5"><EyeOff size={14} />{t.studyTrainingHidden}</p>
           ) : (
             <StudyMoveTree root={rootRef.current} currentId={currentNode.id} onSelect={n => navigateWhole(n, navigateTo)} edit={canEdit ? treeEdit : undefined} boardSize={boardState.boardSize} />
           )}
@@ -477,14 +478,14 @@ export default function StudyBoardViewer({ study, onSaveTree }: { study: StudyNo
               title={t.studyPlayFromHereHint}
               className="flex-1 px-3 py-1.5 text-sm rounded-lg bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-200 hover:bg-green-200 dark:hover:bg-green-900/70 disabled:opacity-40"
             >
-              ⚔ {t.studyPlayFromHere}
+              <Swords size={15} className="inline mr-1.5" />{t.studyPlayFromHere}
             </button>
             <button
               type="button"
               disabled
               className="flex-1 px-3 py-1.5 text-sm rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed"
             >
-              🤖 {t.studyPlayBot} · {t.comingSoon}
+              <Bot size={15} className="inline mr-1.5" />{t.studyPlayBot} · {t.comingSoon}
             </button>
           </div>
         )}
@@ -517,11 +518,11 @@ export default function StudyBoardViewer({ study, onSaveTree }: { study: StudyNo
               <div className="flex text-[11px] font-medium rounded-md overflow-hidden border border-gray-200 dark:border-gray-600">
                 <button type="button" onClick={() => setCommentMode('edit')}
                   className={`px-2 py-0.5 ${commentMode === 'edit' ? 'bg-indigo-500 text-white' : 'bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}>
-                  ✎ {t.studyTabEdit}
+                  <Pencil size={12} className="inline mr-1" />{t.studyTabEdit}
                 </button>
                 <button type="button" onClick={() => setCommentMode('read')}
                   className={`px-2 py-0.5 ${commentMode === 'read' ? 'bg-indigo-500 text-white' : 'bg-gray-50 dark:bg-gray-700 text-gray-600 dark:text-gray-300'}`}>
-                  👁 {t.studyTabRead}
+                  <Eye size={12} className="inline mr-1" />{t.studyTabRead}
                 </button>
               </div>
             </div>

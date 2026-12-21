@@ -205,7 +205,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const { t } = getI18nFromStorage();
     const name = (side: Player, fallback: string) => {
       const spec = bots[side];
-      return spec ? `🤖 ${botLabel(t, spec)}` : fallback;
+      return spec ? botLabel(t, spec) : fallback;
     };
     const names = {
       player1: name('player1', authUser ? authUser.username : defaults.player1),

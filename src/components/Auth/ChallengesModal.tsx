@@ -5,6 +5,8 @@ import { getPendingRooms, deleteRoom, PendingRoom } from '../../db/roomsApi';
 import { useAuthStore } from '../../store/authStore';
 import { useI18n } from '../../i18n';
 import { formatTimeControl } from '../../utils/timeControl';
+import { Clock3, Copy, Link2, Trash2, X } from 'lucide-react';
+import CountryBadge from '../UI/CountryBadge';
 
 const BOARD_LABELS: Record<number, string> = {
   37: '37',
@@ -113,7 +115,7 @@ export default function ChallengesModal({ onClose }: ChallengesModalProps) {
         <div className="p-4 border-b dark:border-gray-700">
           <div className="flex justify-between items-center mb-3">
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">{t.challenges}</h2>
-            <button onClick={onClose} className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">✕</button>
+            <button onClick={onClose} className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" aria-label={t.close}><X size={20} /></button>
           </div>
 
           {/* Tabs */}
@@ -152,10 +154,10 @@ export default function ChallengesModal({ onClose }: ChallengesModalProps) {
                   <div key={c.id} className="p-3 flex items-center justify-between gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="font-medium text-gray-900 dark:text-white truncate">
-                        {c.fromCountry} {c.fromUsername} ({c.fromRating})
+                        <CountryBadge country={c.fromCountry} size={15} className="mr-1" />{c.fromUsername} ({c.fromRating})
                       </div>
                       <div className="text-xs text-gray-500 dark:text-gray-400 flex flex-wrap gap-x-2">
-                        <span className="font-semibold text-indigo-600 dark:text-indigo-300">⏱ {formatTimeControl(t, c.timeControlBaseMs, c.timeControlIncrementMs)}</span>
+                        <span className="font-semibold text-indigo-600 dark:text-indigo-300"><Clock3 size={12} className="inline mr-1" />{formatTimeControl(t, c.timeControlBaseMs, c.timeControlIncrementMs)}</span>
                         <span>{t.boardLabel}: {BOARD_LABELS[c.boardSize]}</span>
                         {c.rated && <span className="text-purple-500 font-medium">{t.rated}</span>}
                         <span>{formatTime(c.createdAt)}</span>
@@ -193,10 +195,10 @@ export default function ChallengesModal({ onClose }: ChallengesModalProps) {
                   <div key={`ch-${c.id}`} className="p-3 flex items-center justify-between gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="font-medium text-gray-900 dark:text-white truncate">
-                        {c.toCountry} {c.toUsername} ({c.toRating})
+                        <CountryBadge country={c.toCountry} size={15} className="mr-1" />{c.toUsername} ({c.toRating})
                       </div>
                       <div className="text-xs text-gray-500 dark:text-gray-400 flex flex-wrap gap-x-2">
-                        <span className="font-semibold text-indigo-600 dark:text-indigo-300">⏱ {formatTimeControl(t, c.timeControlBaseMs, c.timeControlIncrementMs)}</span>
+                        <span className="font-semibold text-indigo-600 dark:text-indigo-300"><Clock3 size={12} className="inline mr-1" />{formatTimeControl(t, c.timeControlBaseMs, c.timeControlIncrementMs)}</span>
                         <span>{t.boardLabel}: {BOARD_LABELS[c.boardSize]}</span>
                         {c.rated && <span className="text-purple-500 font-medium">{t.rated}</span>}
                         <span>{formatTime(c.createdAt)}</span>
@@ -217,12 +219,12 @@ export default function ChallengesModal({ onClose }: ChallengesModalProps) {
                   <div key={`room-${room.id}`} className="p-3 flex items-center justify-between gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="font-medium text-gray-900 dark:text-white truncate flex items-center gap-2">
-                        <span>🔗 {t.playByLink}</span>
+                        <span className="inline-flex items-center gap-1.5"><Link2 size={14} />{t.playByLink}</span>
                         <span className="text-xs text-gray-400">#{room.id}</span>
                       </div>
                       <div className="text-xs text-gray-500 dark:text-gray-400 flex gap-2 flex-wrap">
                         <span>{t.boardLabel}: {BOARD_LABELS[room.boardSize]}</span>
-                        <span>⏱ {formatTimeControl(t, room.timeControlBaseMs, room.timeControlIncrementMs)}</span>
+                        <span className="inline-flex items-center gap-1"><Clock3 size={12} />{formatTimeControl(t, room.timeControlBaseMs, room.timeControlIncrementMs)}</span>
                         {room.rated && <span className="text-purple-500 font-medium">{t.rated}</span>}
                         <span>{formatTime(room.createdAt)}</span>
                       </div>
@@ -234,7 +236,7 @@ export default function ChallengesModal({ onClose }: ChallengesModalProps) {
                           text-gray-700 dark:text-gray-300 rounded-lg transition-colors"
                         title={t.copyLink}
                       >
-                        📋
+                        <Copy size={16} />
                       </button>
                       <button
                         onClick={() => handleDeleteRoom(room.id)}
@@ -242,7 +244,7 @@ export default function ChallengesModal({ onClose }: ChallengesModalProps) {
                           text-gray-700 dark:text-gray-300 rounded-lg transition-colors"
                         title={t.cancel}
                       >
-                        🗑️
+                        <Trash2 size={16} />
                       </button>
                     </div>
                   </div>

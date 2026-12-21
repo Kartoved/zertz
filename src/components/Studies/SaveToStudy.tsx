@@ -6,6 +6,7 @@ import { StudyTreeNode } from '../../db/studiesApi';
 import { useAuthStore } from '../../store/authStore';
 import { useStudyStore } from '../../store/studyStore';
 import { useI18n } from '../../i18n';
+import { BookOpen } from 'lucide-react';
 
 // Flattens the hierarchy into an indented list for the parent <select>.
 function flattenTree(nodes: StudyTreeNode[]): { id: number; title: string; depth: number }[] {
@@ -81,15 +82,15 @@ export default function SaveToStudy({ state, getGame, className }: {
       <button
         type="button"
         onClick={openModal}
-        className={className ?? 'w-full px-3 py-1.5 text-sm rounded-lg bg-indigo-100 dark:bg-indigo-900/40 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-200 dark:hover:bg-indigo-900/70 transition-colors'}
+        className={`${className ?? 'w-full px-3 py-1.5 text-sm rounded-lg bg-indigo-100 dark:bg-indigo-900/40 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-200 dark:hover:bg-indigo-900/70 transition-colors'} inline-flex items-center justify-center gap-1.5`}
       >
-        📚 {t.saveToStudy}
+        <BookOpen size={15} />{t.saveToStudy}
       </button>
 
       {open && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3" onClick={() => setOpen(false)}>
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-sm p-4" onClick={e => e.stopPropagation()}>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-3">📚 {t.saveToStudy}</h2>
+            <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2"><BookOpen size={20} />{t.saveToStudy}</h2>
             <input
               value={title}
               onChange={e => setTitle(e.target.value)}

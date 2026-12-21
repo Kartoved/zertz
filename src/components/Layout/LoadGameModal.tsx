@@ -314,25 +314,38 @@ export default function LoadGameModal({ savedGames, boardLabels, onClose, onLoad
               </span>
             </label>
 
-            <label className={`block cursor-pointer rounded-lg border p-3 transition-colors ${
-              strictSides
-                ? 'border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-900/20'
-                : 'border-gray-200 bg-white dark:border-gray-600 dark:bg-gray-800'
-            }`}>
-              <span className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  aria-label={t.strictPlayerSides}
-                  checked={strictSides}
-                  onChange={event => setStrictSides(event.target.checked)}
-                  className="h-4 w-4 shrink-0 accent-blue-600"
-                />
-                <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">{t.strictPlayerSides}</span>
-              </span>
-              <span className="mt-1 block pl-6 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+            <div>
+              <span className={labelClass}>{t.playerSearchMode}</span>
+              <div role="group" aria-label={t.playerSearchMode} className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg bg-gray-200/70 p-1 dark:bg-gray-700">
+                <button
+                  type="button"
+                  aria-pressed={!strictSides}
+                  onClick={() => setStrictSides(false)}
+                  className={`rounded-md px-2 py-2 text-xs font-semibold transition-colors ${
+                    !strictSides
+                      ? 'bg-white text-blue-700 shadow-sm dark:bg-gray-800 dark:text-blue-300'
+                      : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
+                  }`}
+                >
+                  {t.anySideOrder}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={strictSides}
+                  onClick={() => setStrictSides(true)}
+                  className={`rounded-md px-2 py-2 text-xs font-semibold transition-colors ${
+                    strictSides
+                      ? 'bg-white text-blue-700 shadow-sm dark:bg-gray-800 dark:text-blue-300'
+                      : 'text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
+                  }`}
+                >
+                  {t.strictPlayerSides}
+                </button>
+              </div>
+              <p className="mt-1.5 text-xs leading-relaxed text-gray-500 dark:text-gray-400">
                 {strictSides ? t.playerSearchStrictSides : t.playerSearchAnySide}
-              </span>
-            </label>
+              </p>
+            </div>
 
             {loadTab !== 'archive' && (
               <label className="block">

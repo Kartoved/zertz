@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import { useI18n } from '../../i18n';
 import { getPostBySlug } from '../../blog/loader';
 import { useUIStore } from '../../store/uiStore';
+import { Moon, Pin, Sun } from 'lucide-react';
 
 function formatDate(iso: string, locale: string): string {
   if (!iso) return '';
@@ -37,7 +38,7 @@ export default function BlogPostPage() {
             className="px-3 py-1.5 text-sm bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
             title={isDarkMode ? t.lightMode : t.darkMode}
           >
-            {isDarkMode ? '☀️' : '🌙'}
+            {isDarkMode ? <Sun size={17} /> : <Moon size={17} />}
           </button>
         </div>
       </header>
@@ -57,7 +58,7 @@ export default function BlogPostPage() {
           <article className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 md:p-6">
             <header className="mb-4 pb-3 border-b dark:border-gray-700">
               <h1 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
-                {post.pinned && <span className="mr-2 text-amber-500">📌</span>}
+                {post.pinned && <Pin size={18} className="inline mr-2 text-amber-500" />}
                 {post.title[lang]}
               </h1>
               <div className="mt-2 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">

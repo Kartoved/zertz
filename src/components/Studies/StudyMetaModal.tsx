@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StudyMeta } from '../../db/studiesApi';
 import { useI18n } from '../../i18n';
+import { Target, X } from 'lucide-react';
 
 interface StudyMetaModalProps {
   initial: StudyMeta | null;
@@ -62,7 +63,7 @@ export default function StudyMetaModal({ initial, onClose, onSave }: StudyMetaMo
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl w-full max-w-md p-4 md:p-5" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-bold text-gray-900 dark:text-white">{t.studyMeta}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 text-xl leading-none">✕</button>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" aria-label={t.close}><X size={20} /></button>
         </div>
         <div className="grid grid-cols-2 gap-3">
           {field(t.studyPlayer1, white, setWhite)}
@@ -75,7 +76,7 @@ export default function StudyMetaModal({ initial, onClose, onSave }: StudyMetaMo
         <div className="mt-3">{field(t.metaResult, result, setResult, '1–0 / ½–½ / 0–1')}</div>
         <label className="flex items-center gap-2 mt-3 cursor-pointer">
           <input type="checkbox" checked={training} onChange={e => setTraining(e.target.checked)} className="w-4 h-4 accent-indigo-500" />
-          <span className="text-sm text-gray-700 dark:text-gray-200">🎯 {t.metaTraining}</span>
+          <span className="text-sm text-gray-700 dark:text-gray-200 inline-flex items-center gap-1.5"><Target size={16} />{t.metaTraining}</span>
         </label>
         <div className="flex gap-2 mt-4">
           <button onClick={onClose} className="flex-1 px-3 py-2 rounded-lg text-sm font-semibold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600">

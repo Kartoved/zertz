@@ -3,6 +3,7 @@ import { useGameStore } from '../../store/gameStore';
 import { hasAvailableCaptures } from '../../game/GameEngine';
 import { useI18n } from '../../i18n';
 import { MarbleIcon } from '../Board/marbleStyle';
+import { Check } from 'lucide-react';
 
 interface MarbleSelectorProps {
   /** The mobile board already displays the current action above it. */
@@ -67,7 +68,7 @@ export default function MarbleSelector(props: MarbleSelectorProps = {}) {
             `}
           >
             <span className="flex items-center gap-2"><MarbleIcon color={color} size={32} /><span className="text-base font-bold text-gray-800 dark:text-gray-100">{count}</span></span>
-            {selectedMarbleColor === color && <span aria-hidden="true" className="absolute top-1 right-1 text-blue-700 dark:text-blue-200 text-xs">✓</span>}
+            {selectedMarbleColor === color && <Check aria-hidden="true" size={15} className="absolute top-1 right-1 text-blue-700 dark:text-blue-200" />}
           </button>
         ))}
       </div>

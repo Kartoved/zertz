@@ -780,7 +780,7 @@ export default function WhatsNewModal({ onClose }: WhatsNewModalProps) {
                 {entry.changes[language as 'ru' | 'en' | 'eo'].map((item, i) => (
                   <li key={i} className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
                     <span className="text-indigo-400 mt-0.5 flex-shrink-0">•</span>
-                    <span>{item}</span>
+                    <span>{item.replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\u2600-\u27BF][\uFE0E\uFE0F\u200D\u20E3]*/gu, '').replace(/\s{2,}/g, ' ')}</span>
                   </li>
                 ))}
               </ul>

@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react';
+import { AlertTriangle } from 'lucide-react';
 
 interface Props {
   children: ReactNode;
@@ -31,7 +32,7 @@ export default class ErrorBoundary extends Component<Props, State> {
     if (this.state.error) {
       return (
         <div className="min-h-screen min-h-[100dvh] flex flex-col items-center justify-center gap-4 bg-gray-100 dark:bg-gray-900 p-6 text-center">
-          <div className="text-4xl">😵</div>
+          <AlertTriangle size={40} className="text-amber-500" />
           <h1 className="text-lg font-semibold text-gray-800 dark:text-gray-100">
             Something went wrong
           </h1>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useI18n } from '../../i18n';
+import { Download, FileText, LayoutGrid } from 'lucide-react';
 
 export type NewStudyChoice =
   | { kind: 'blank'; title: string; boardSize: 37 | 48 | 61 }
@@ -59,7 +60,7 @@ export default function NewStudyModal({
           <div className={card}>
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <div className="font-semibold text-sm text-gray-900 dark:text-white">📄 {t.studyNewBlank}</div>
+                <div className="font-semibold text-sm text-gray-900 dark:text-white flex items-center gap-1.5"><FileText size={16} />{t.studyNewBlank}</div>
                 <div className="text-xs text-gray-500 dark:text-gray-400">{t.studyNewBlankHint}</div>
               </div>
               <div className="flex gap-1 flex-shrink-0">
@@ -89,13 +90,13 @@ export default function NewStudyModal({
 
           {/* Position editor */}
           <button type="button" className={card} onClick={() => onChoose({ kind: 'editor', title: title.trim() })}>
-            <div className="font-semibold text-sm text-gray-900 dark:text-white">⊞ {t.studyNewFromPosition}</div>
+            <div className="font-semibold text-sm text-gray-900 dark:text-white flex items-center gap-1.5"><LayoutGrid size={16} />{t.studyNewFromPosition}</div>
             <div className="text-xs text-gray-500 dark:text-gray-400">{t.studyNewFromPositionHint}</div>
           </button>
 
           {/* Import */}
           <button type="button" className={card} onClick={() => onChoose({ kind: 'import', title: title.trim() })}>
-            <div className="font-semibold text-sm text-gray-900 dark:text-white">⤓ {t.studyImport}</div>
+            <div className="font-semibold text-sm text-gray-900 dark:text-white flex items-center gap-1.5"><Download size={16} />{t.studyImport}</div>
             <div className="text-xs text-gray-500 dark:text-gray-400">{t.studyImportHint}</div>
           </button>
         </div>

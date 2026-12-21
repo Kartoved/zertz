@@ -15,6 +15,9 @@ import { GameState } from '../../game/types';
 import { useAuthStore } from '../../store/authStore';
 import { useUIStore } from '../../store/uiStore';
 import { useI18n } from '../../i18n';
+import { BookOpen, Clock3, Copy, Link2, LockKeyhole, Menu, Pencil, Plus, Tag, Trophy } from 'lucide-react';
+import CountryBadge from '../UI/CountryBadge';
+import { MarbleIcon } from '../Board/marbleStyle';
 
 export default function StudiesScreen() {
   const { t } = useI18n();
@@ -132,7 +135,7 @@ export default function StudiesScreen() {
         <button key={s.id} onClick={() => navigate(`/studies/${encodeURIComponent(s.ownerName)}/${encodeURIComponent(s.slug)}`)} className={cardClass}>
           <div className="font-semibold text-gray-800 dark:text-gray-100 truncate">{s.title}</div>
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-            {s.ownerCountry && <span className="mr-1">{s.ownerCountry}</span>}
+            {s.ownerCountry && <CountryBadge country={s.ownerCountry} size={14} className="mr-1" />}
             {s.ownerName} · {s.boardSize}
           </div>
         </button>
@@ -164,9 +167,12 @@ export default function StudiesScreen() {
             onClick={() => { if (mobileSidebar) setLandingTab('all'); setMobileSidebar(v => !v); }}
             className="lg:hidden ml-auto px-2 py-1 rounded-md bg-gray-100 dark:bg-gray-700 text-sm text-gray-700 dark:text-gray-200"
           >
-            {mobileSidebar
-              ? `📖 ${readingOther ? t.studyContents : t.studiesAll}`
-              : `☰ ${readingOther ? t.studyContents : t.myStudies}`}
+            <span className="inline-flex items-center gap-1.5">
+              {mobileSidebar ? <BookOpen size={15} /> : <Menu size={15} />}
+              {mobileSidebar
+                ? (readingOther ? t.studyContents : t.studiesAll)
+                : (readingOther ? t.studyContents : t.myStudies)}
+            </span>
           </button>
         )}
       </header>
@@ -211,7 +217,7 @@ export default function StudiesScreen() {
                   </div>
                   {!current.isOwner && user && (
                     <button onClick={handleClone} className="flex-shrink-0 px-3 py-1.5 rounded-lg text-sm font-semibold bg-indigo-500 hover:bg-indigo-600 text-white">
-                      ⑂ {t.studyClone}
+                      <Copy size={14} className="inline mr-1" />{t.studyClone}
                     </button>
                   )}
                 </div>
@@ -219,13 +225,13 @@ export default function StudiesScreen() {
                 {/* Owner settings */}
                 {current.isOwner && (
                   <div className="flex flex-wrap items-center gap-2 mt-3">
-                    <button onClick={handleRename} className="px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600">✎ {t.studyRename}</button>
-                    <button onClick={handleEditSlug} className="px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600">🔗 {current.slug}</button>
+                    <button onClick={handleRename} className="px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 inline-flex items-center gap-1"><Pencil size={13} />{t.studyRename}</button>
+                    <button onClick={handleEditSlug} className="px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 inline-flex items-center gap-1"><Link2 size={13} />{current.slug}</button>
                     <button onClick={() => setPublic(current.id, !current.isPublic)} className={`px-2.5 py-1 rounded-md text-xs font-medium ${current.isPublic ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300' : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200'}`}>
                       {current.isPublic ? t.studyMakePrivate : t.studyMakePublic}
                     </button>
-                    <button onClick={() => setShowMeta(true)} className="px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600">
-                      🏷 {t.studyMeta}
+                    <button onClick={() => setShowMeta(true)} className="px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600 inline-flex items-center gap-1">
+                      <Tag size={13} />{t.studyMeta}
                     </button>
                   </div>
                 )}
@@ -233,10 +239,10 @@ export default function StudiesScreen() {
                 {/* Meta */}
                 {current.meta && Object.keys(current.meta).length > 0 && (
                   <div className="mt-3 text-sm text-gray-600 dark:text-gray-300 flex flex-wrap gap-x-4 gap-y-1">
-                    {current.meta.players?.white && <span>⚪ {current.meta.players.white}</span>}
-                    {current.meta.players?.black && <span>⚫ {current.meta.players.black}</span>}
-                    {current.meta.event && <span>🏆 {current.meta.event}</span>}
-                    {current.meta.timeControl && <span>⏱ {current.meta.timeControl}</span>}
+                    {current.meta.players?.white && <span className="inline-flex items-center gap-1"><MarbleIcon color="white" size={15} />{current.meta.players.white}</span>}
+                    {current.meta.players?.black && <span className="inline-flex items-center gap-1"><MarbleIcon color="black" size={15} />{current.meta.players.black}</span>}
+                    {current.meta.event && <span className="inline-flex items-center gap-1"><Trophy size={14} />{current.meta.event}</span>}
+                    {current.meta.timeControl && <span className="inline-flex items-center gap-1"><Clock3 size={14} />{current.meta.timeControl}</span>}
                   </div>
                 )}
 
@@ -270,14 +276,14 @@ export default function StudiesScreen() {
             <div className="max-w-3xl w-full mx-auto p-4 md:p-6">
               <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t.studies}</h1>
               <p className="text-gray-500 dark:text-gray-400 mt-1">{t.studyWelcome}</p>
-              {!user && <p className="mt-2 text-sm text-amber-600 dark:text-amber-400">🔒 {t.loginToCreateStudies}</p>}
+              {!user && <p className="mt-2 text-sm text-amber-600 dark:text-amber-400 flex items-center gap-1.5"><LockKeyhole size={15} />{t.loginToCreateStudies}</p>}
               {user && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     onClick={() => setNewParent(null)}
                     className="px-3 py-1.5 rounded-lg text-sm font-semibold bg-indigo-500 hover:bg-indigo-600 text-white"
                   >
-                    + {t.studyNew}
+                    <Plus size={15} className="inline mr-1" />{t.studyNew}
                   </button>
                 </div>
               )}

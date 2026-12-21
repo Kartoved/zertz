@@ -5,6 +5,7 @@ import CaptureSubSteps from '../UI/CaptureSubSteps';
 import MoveGlyphMark from '../UI/MoveGlyphMark';
 import { useStepFor } from '../../store/captureStepView';
 import { isOnMainLine } from '../../utils/gameTreeUtils';
+import { ArrowUp, MessageSquare, Scissors, SkipBack, X } from 'lucide-react';
 
 /** Author-only tree edits. Each control appears on hover, and always on the current move (touch). */
 export interface StudyTreeEdit {
@@ -49,7 +50,7 @@ function MoveChip({ node, currentId, onSelect, boardSize }: { node: GameNode; cu
       <span className={isCurrent ? 'text-indigo-200' : 'text-gray-400 dark:text-gray-500'}>{node.moveNumber}.</span>
       {node.notation}
       <MoveGlyphMark node={node} onDark={isCurrent} />
-      {node.comment && <span className="text-[10px] opacity-70" title={node.comment}>💬</span>}
+      {node.comment && <MessageSquare size={11} className="opacity-70" aria-label={node.comment} />}
     </span>
     <CaptureSubSteps node={node} boardSize={boardSize} isCurrent={isNode} />
     </>
@@ -61,19 +62,19 @@ function EditControls({ node, ctx }: { node: GameNode; ctx: LineCtx }) {
   if (!edit) return null;
   const isCurrent = node.id === ctx.currentId;
   const index = node.parent ? node.parent.children.indexOf(node) : 0;
-  const btn = 'px-1 text-xs rounded hover:bg-gray-200 dark:hover:bg-gray-700';
+  const btn = 'p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 inline-flex items-center justify-center';
   return (
     <span className={`ml-1 inline-flex gap-0.5 ${isCurrent ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
       {!isOnMainLine(node) && (
-        <button type="button" className={`${btn} text-indigo-500`} title={t.studyPromoteMainLine} onClick={() => edit.onPromote(node)}>⇧</button>
+        <button type="button" className={`${btn} text-indigo-500`} title={t.studyPromoteMainLine} onClick={() => edit.onPromote(node)}><ArrowUp size={13} strokeWidth={2.5} /></button>
       )}
       {index > 0 && (
-        <button type="button" className={`${btn} text-indigo-500`} title={t.studyMoveVariationUp} onClick={() => edit.onMoveUp(node)}>↑</button>
+        <button type="button" className={`${btn} text-indigo-500`} title={t.studyMoveVariationUp} onClick={() => edit.onMoveUp(node)}><ArrowUp size={13} /></button>
       )}
       {node.children.length > 0 && (
-        <button type="button" className={`${btn} text-orange-500`} title={t.studyTruncateAfter} onClick={() => edit.onTruncate(node)}>✂</button>
+        <button type="button" className={`${btn} text-orange-500`} title={t.studyTruncateAfter} onClick={() => edit.onTruncate(node)}><Scissors size={12} /></button>
       )}
-      <button type="button" className={`${btn} text-red-400 hover:text-red-600`} title={t.studyDeleteFromHere} onClick={() => edit.onDelete(node)}>✕</button>
+      <button type="button" className={`${btn} text-red-400 hover:text-red-600`} title={t.studyDeleteFromHere} onClick={() => edit.onDelete(node)}><X size={13} /></button>
     </span>
   );
 }
@@ -119,8 +120,8 @@ export default function StudyMoveTree({ root, currentId, onSelect, edit, boardSi
             startCurrent ? 'bg-indigo-500 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
           }`}
         >
-          ⏮ {t.studyStart}
-          {root.comment && <span className="text-[10px] opacity-70" title={root.comment}>💬</span>}
+          <SkipBack size={12} />{t.studyStart}
+          {root.comment && <MessageSquare size={11} className="opacity-70" aria-label={root.comment} />}
         </span>
       </div>
       {first.length === 0 ? null : (

@@ -5,6 +5,7 @@ import PlayerProfileModal from './PlayerProfileModal';
 import CountryBadge from '../UI/CountryBadge';
 import OnlineIndicator from '../UI/OnlineIndicator';
 import { useI18n } from '../../i18n';
+import { ArrowDown, ArrowUp, Check, Plus, X } from 'lucide-react';
 
 interface PlayersModalProps {
   onClose: () => void;
@@ -61,8 +62,9 @@ export default function PlayersModal({ onClose }: PlayersModalProps) {
   };
 
   const getSortArrow = (key: SortKey) => {
-    if (sortKey !== key) return '';
-    return sortOrder === 'asc' ? ' ▲' : ' ▼';
+    if (sortKey !== key) return null;
+    const Icon = sortOrder === 'asc' ? ArrowUp : ArrowDown;
+    return <Icon size={12} />;
   };
 
   const formatDate = (ts: number) => {
@@ -121,7 +123,7 @@ export default function PlayersModal({ onClose }: PlayersModalProps) {
         <div className="p-4 border-b dark:border-gray-700">
           <div className="flex justify-between items-center mb-3">
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">{t.players}</h2>
-            <button onClick={onClose} className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300">✕</button>
+            <button onClick={onClose} className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" aria-label={t.close}><X size={20} /></button>
           </div>
 
           {/* Tabs */}
@@ -186,6 +188,7 @@ export default function PlayersModal({ onClose }: PlayersModalProps) {
                       className={`px-3 py-2 text-left text-gray-600 dark:text-gray-300 font-medium ${
                         col.sortKey ? 'cursor-pointer hover:text-blue-500 select-none' : ''
                       }`}
+                      aria-sort={col.sortKey === sortKey ? (sortOrder === 'asc' ? 'ascending' : 'descending') : undefined}
                       onClick={() => col.sortKey && handleSort(col.sortKey)}
                     >
                       {col.label}{col.sortKey ? getSortArrow(col.sortKey) : ''}
@@ -226,7 +229,7 @@ export default function PlayersModal({ onClose }: PlayersModalProps) {
                               : 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 hover:bg-blue-200'
                           }`}
                         >
-                          {followIds.has(p.id) ? '✓' : '+'}
+                          {followIds.has(p.id) ? <Check size={14} aria-label={t.unfollow} /> : <Plus size={14} aria-label={t.follow} />}
                         </button>
                       )}
                     </td>

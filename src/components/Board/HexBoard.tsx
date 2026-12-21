@@ -10,6 +10,7 @@ import { toggleShape } from '../../game/shapes';
 import { diffBoards, snapshotBoard, type BoardAnim, type BoardSnap } from './boardAnimation';
 import { Marble, MarbleDefs, seedFromId } from './marbleStyle';
 import { GameState, CaptureMove, Shape, ShapeBrush, Move, MarbleColor } from '../../game/types';
+import { Trash2 } from 'lucide-react';
 
 const HEX_SIZE = 28;
 const BOARD_PADDING = 60;
@@ -189,7 +190,7 @@ interface HexBoardProps {
   /** Called when a shape is drawn (right-drag = arrow, right-click = circle).
    *  When given, the caller owns the shapes and passes them back via `shapes`. */
   onShapeDraw?: (shape: Shape) => void;
-  /** Clear every shape on this position (🧹 button / Esc). Needed when the
+  /** Clear every shape on this position (clear button / Esc). Needed when the
    *  caller owns the shapes (`onShapeDraw`); ephemeral shapes clear themselves. */
   onClearShapes?: () => void;
   /** Allow coordinate labels + the "a1" toggle on a `preview`-layout board
@@ -414,7 +415,7 @@ export default function HexBoard(props: HexBoardProps = {}) {
     else props.onShapeDraw?.(shape);
   };
 
-  // 🧹 / Esc / Delete: wipe every arrow and circle on the current position.
+  // Clear button / Esc / Delete: wipe every arrow and circle on the current position.
   const canClearShapes = !!props.drawable && !!shownShapes?.length && (ephemeralShapes || !!props.onClearShapes);
   const clearShapes = () => {
     if (ephemeralShapes) setLocalShapes({ key: positionKey, shapes: [] });
@@ -671,7 +672,7 @@ export default function HexBoard(props: HexBoardProps = {}) {
             title={t.boardClearShapes}
             className="px-2 py-1 rounded text-xs bg-black/50 text-white hover:bg-black/60"
           >
-            🧹
+            <Trash2 size={14} />
           </button>
         )}
         {coordsAllowed && (
