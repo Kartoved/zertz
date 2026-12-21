@@ -18,13 +18,14 @@ export interface BotGameConfig {
   delayMs: number;
 }
 
-/** Strongest last. `strong` is the search bot to come. */
+/** Strongest last. */
 export const PLAY_LEVELS = [
   { id: 'novice', spec: 'safe-random' },
   { id: 'amateur', spec: 'greedy' },
+  { id: 'strong', spec: 'fast-strong' },
 ] as const;
 
-export const WATCH_BOTS = ['greedy', 'safe-random', 'minimax-easy', 'random'] as const;
+export const WATCH_BOTS = ['fast-strong', 'greedy', 'safe-random', 'minimax-easy', 'random'] as const;
 
 export const BOT_SPEEDS = [
   { id: 'fast', ms: 250 },
@@ -41,6 +42,7 @@ export function botLabel(t: Dict, spec: string): string {
     case 'safe-random': return t.botNameSafeRandom;
     case 'minimax-easy': return t.botNameMinimaxEasy;
     case 'greedy': return t.botNameGreedy;
+    case 'fast-strong': return t.botLevelStrong;
     default: return spec;
   }
 }

@@ -366,7 +366,7 @@ export const en = {
   botLevelAmateur: 'Amateur',
   botLevelAmateurHint: 'Looks one move ahead at captures',
   botLevelStrong: 'Strong',
-  botLevelStrongHint: 'A real search — in the works',
+  botLevelStrongHint: 'Searches replies and forced capture sequences',
   botWatchPlayer1: 'Bot for player 1 (moves first)',
   botWatchPlayer2: 'Bot for player 2',
   botSpeed: 'Speed',

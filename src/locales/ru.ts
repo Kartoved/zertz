@@ -366,7 +366,7 @@ export const ru = {
   botLevelAmateur: 'Любитель',
   botLevelAmateurHint: 'Считает взятия на ход вперёд',
   botLevelStrong: 'Сильный',
-  botLevelStrongHint: 'Настоящий поиск — в работе',
+  botLevelStrongHint: 'Просчитывает ответы и вынужденные серии взятий',
   botWatchPlayer1: 'Бот за первого (ходит первым)',
   botWatchPlayer2: 'Бот за второго',
   botSpeed: 'Скорость',

@@ -10,6 +10,9 @@
  *   safe-random  random, but never hands the opponent a capture when it can avoid it
  *   minimax-easy the bot the UI shipped with: one ply, no look at the replies
  *   greedy       one ply, then every forced capture played out (quiescence)
+ *
+ * `fastBot` is the full search on the flat engine; its named spec is the arena
+ * result's record of exactly which budget and options played.
  */
 
 import { GameState, Player } from '../game/types';
@@ -17,6 +20,9 @@ import { hasAvailableCaptures } from '../game/GameEngine';
 import { BotMove, applyBotMove, captureMoves, generateAllMoves } from './apply';
 import { BotLevel, findBestMove } from './minimax';
 import { evaluate } from './evaluate';
+import { toBotMove } from './fast/bridge';
+import { FastLevel, FastSearchOptions, findBestMoveFast } from './fast/search';
+import { fromGameState } from './fast/state';
 
 export interface Bot {
   readonly name: string;
@@ -95,3 +101,14 @@ export const greedyBot: Bot = {
     return best;
   },
 };
+
+export function fastBot(level: FastLevel, name = `fast-${level}`, options: FastSearchOptions = {}): Bot {
+  return {
+    name,
+    pickMove(state, player) {
+      const fast = fromGameState(state);
+      const result = findBestMoveFast(fast, level, player === 'player1' ? 0 : 1, options);
+      return result ? toBotMove(fast, result.move, result.captures) : null;
+    },
+  };
+}

@@ -366,7 +366,7 @@ export const eo = {
   botLevelAmateur: 'Amatoro',
   botLevelAmateurHint: 'Antaŭvidas prenojn unu movon antaŭen',
   botLevelStrong: 'Forta',
-  botLevelStrongHint: 'Vera serĉo — prilaborata',
+  botLevelStrongHint: 'Analizas respondojn kaj devigajn prenosekvencojn',
   botWatchPlayer1: 'Roboto por ludanto 1 (movas unua)',
   botWatchPlayer2: 'Roboto por ludanto 2',
   botSpeed: 'Rapido',

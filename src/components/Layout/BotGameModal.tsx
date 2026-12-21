@@ -27,8 +27,8 @@ export default function BotGameModal({ onClose, onStart }: BotGameModalProps) {
   const [bot2, setBot2] = useState<string>('safe-random');
   const [speedMs, setSpeedMs] = useState<number>(BOT_SPEEDS[1].ms);
 
-  const levelLabel = (id: LevelId) => (id === 'novice' ? t.botLevelNovice : t.botLevelAmateur);
-  const levelHint = (id: LevelId) => (id === 'novice' ? t.botLevelNoviceHint : t.botLevelAmateurHint);
+  const levelLabel = (id: LevelId) => (id === 'novice' ? t.botLevelNovice : id === 'amateur' ? t.botLevelAmateur : t.botLevelStrong);
+  const levelHint = (id: LevelId) => (id === 'novice' ? t.botLevelNoviceHint : id === 'amateur' ? t.botLevelAmateurHint : t.botLevelStrongHint);
 
   const start = () => {
     if (mode === 'watch') {
@@ -105,9 +105,6 @@ export default function BotGameModal({ onClose, onStart }: BotGameModalProps) {
                       {levelLabel(l.id)}
                     </button>
                   ))}
-                  <button disabled title={t.botLevelStrongHint} className="flex-1 py-2 rounded-lg font-semibold text-sm bg-gray-100 dark:bg-gray-700 text-gray-400 dark:text-gray-500 cursor-not-allowed">
-                    {t.botLevelStrong}
-                  </button>
                 </div>
                 <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{levelHint(level)}</p>
               </div>

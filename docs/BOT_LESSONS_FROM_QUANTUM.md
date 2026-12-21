@@ -1,11 +1,11 @@
 # Building the ZERTZ bot: lessons from Quantum Battle
 
-## ZERTZ implementation status — 2026-11-01
+## ZERTZ implementation status — 2026-12-21
 
-- Shipped in v0.21.0: Novice (`safe-random`), Amateur (`greedy`), and bot-vs-bot viewing. The worker uses the same bot specs as the match runner; finished site games are stored through `/api/bot-games` and exported by `server/scripts/exportBotGames.js`.
-- Present: `scripts/match.ts`, `book.ts`, `gamestats.ts`, paired opening matches, per-bot random streams, opening books for 37/48/61, and ZEN game recording. `match.ts --record` defaults to `../zertz-matches`.
-- Present: `src/ai/fast/{board,state,rules}.ts` and production-engine parity tests. This is the flat rules engine, not yet a search bot.
-- Still pending: the Strong level, fast search, and the additional diagnostic tools listed below (`blunders`, `coverage`, `replay`, `nodes`).
+- The UI offers Novice (`safe-random`), Amateur (`greedy`), Strong (`fast-strong`), and bot-vs-bot viewing. The worker uses the same bot specs as the match runner; finished site games are stored through `/api/bot-games` and exported by `server/scripts/exportBotGames.js`.
+- Present: `scripts/match.ts`, `book.ts`, `gamestats.ts`, `nodes.ts`, paired opening matches, per-bot random streams, opening books for 37/48/61, and ZEN game recording. `match.ts --record` defaults to `../zertz-matches`.
+- Present: `src/ai/fast/{board,state,rules}.ts` with production-engine parity tests, plus `moves.ts`, `eval.ts`, `search.ts`, and `bridge.ts`: packed moves, explicit forcing/isolation candidates, iterative-deepening alpha-beta, capture extensions, and a transposition table. Strong searches every root move for 1200 ms.
+- Still pending: the additional diagnostic tools listed below (`blunders`, `coverage`, `replay`) and search-checked opening books.
 
 The sections below describe lessons and target tools from Quantum Battle. Its Elo and speed measurements are not ZERTZ results; example specs such as `fast-medium:forcing=8` are not implemented in ZERTZ yet.
 

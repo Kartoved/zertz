@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What is this project
 
-Browser implementation of the ZERTZ board game (abstract strategy, GIPF Project). Supports local hot-seat, online multiplayer, lobby, arena tournaments, and bot modes. PWA-ready. Since v0.21.0, the UI offers Novice (`safe-random`), Amateur (`greedy`), and bot-vs-bot viewing; Strong is not implemented yet.
+Browser implementation of the ZERTZ board game (abstract strategy, GIPF Project). Supports local hot-seat, online multiplayer, lobby, arena tournaments, and bot modes. PWA-ready. The UI offers Novice (`safe-random`), Amateur (`greedy`), Strong (`fast-strong`), and bot-vs-bot viewing.
 
 ## Commands
 
@@ -50,21 +50,22 @@ Vitest discovers tests under `src/`, `shared/`, and `server/` (see `vitest.confi
 - `GameEngine.ts` — state machine: `placeMarble` → `removeRing` → `executeCapture` → win check; handles mandatory captures and isolation auto-capture
 - `GameEngine.test.ts` — Vitest unit tests for the engine
 
-**AI** (`src/ai/`) — bot opponent, runs in a Web Worker. Following the Quantum Battle approach (`docs/BOT_LESSONS_FROM_QUANTUM.md`): the measuring stand and flat rules engine are present; the strong search is still to come. Tune on the **48** board.
+**AI** (`src/ai/`) — bot opponent, runs in a Web Worker. Following the Quantum Battle approach (`docs/BOT_LESSONS_FROM_QUANTUM.md`): paired-opening matches, a flat rules engine, and time-budgeted alpha-beta search. Tune on the **48** board.
 - `minimax.ts` — legacy full-width minimax, retained as the `minimax-easy` comparison bot; not the implementation of the site's Amateur level
-- `fast/board.ts`, `state.ts`, `rules.ts` — typed-array geometry, state and rules, checked against the production engine by `fast/parity.test.ts`; no search implementation yet
-- `evaluate.ts` — position evaluation heuristic
+- `fast/board.ts`, `state.ts`, `rules.ts` — typed-array geometry, state and rules, checked against the production engine by `fast/parity.test.ts`
+- `fast/moves.ts`, `eval.ts`, `search.ts`, `bridge.ts` — packed moves, ranked candidates with explicit forcing/isolation turns, iterative-deepening alpha-beta with capture extensions and a transposition table, and conversion back to `BotMove`; `fast/search.test.ts` covers tactics and legality
+- `evaluate.ts` — the legacy bot's position evaluation heuristic; the fast search uses `fast/eval.ts`
 - `worker.ts` — Web Worker wrapper (keeps UI responsive during search)
 - `apply.ts` — `BotMove`, `applyBotMove` (the UI's own move path), `generateAllMoves` (every legal move; the removable set is computed once — placing on R only takes R out of it), `moveKey`/`moveFromKey`
-- `bots.ts` / `botSpec.ts` — the `Bot` interface and the yardstick ladder as spec strings: `random`, `safe-random`, `minimax-easy`, `greedy` (1 ply + capture quiescence)
+- `bots.ts` / `botSpec.ts` — the `Bot` interface and bots as spec strings: `random`, `safe-random`, `minimax-easy`, `greedy` (1 ply + capture quiescence), `fast-strong` (1200 ms search; also `fast-easy`, `fast-medium`, `fast-hard`, `fast-<N>ms`, and numeric option overrides)
 - `arena.ts` — match runner: book openings, colours swapped within each opening pair, each bot its OWN random stream (keyed by bot, not seat — else a bot vs itself replays one game), Elo by games and by pairs (the honest one), `noMarbles` reported apart
 - `openings.ts` + `positions/book{37,48,61}.ts` — level openings (nothing captured, nothing capturable), stored as MOVES, not ZIP (a ZIP re-anchors on read)
 - `record.ts` — a bot game as a tree + ZEN
-- `levels.ts` — what the site offers: `PLAY_LEVELS` (Novice = `safe-random`, Amateur = `greedy`; Strong = the search bot to come), `WATCH_BOTS` for bot vs bot, speeds. `worker.ts` takes a bot spec, so a site game is played by exactly the measured bot.
+- `levels.ts` — what the site offers: `PLAY_LEVELS` (Novice = `safe-random`, Amateur = `greedy`, Strong = `fast-strong`), `WATCH_BOTS` for bot vs bot, speeds. `worker.ts` takes a bot spec, so a site game is played by exactly the measured bot.
 
 **Bot modes on the site** (`BotGameModal`, `gameStore`): `bots: {player1, player2}` holds a spec per side (null = a person); "Me vs bot" and "Bot vs bot" (paced by `botDelayMs`, pause/resume, browsing pauses it, rematch swaps colours/bots). A worker answer is dropped if the position moved on meanwhile. Undo against a bot takes back the bot's answer too. Every finished bot game goes to `POST /api/bot-games` → table `bot_games` (ZEN + specs + result; `server/utils/botGames.js` validates). `server/scripts/exportBotGames.js` prints them as arena-style JSONL; the server's nightly backup writes `~/zertz-backups/site-bot-games.jsonl`, and the author's PC pulls it into `Desktop\zertz-matches` next to the stand's recorded matches (`match.ts --record` writes there by default).
 
-Scripts (`npx vite-node scripts/<name>.ts -- …`): `match.ts` (`--a --b --games --board=48 --jobs=4 --record --out`; never more jobs than the 4 physical cores), `book.ts` (rebuild a book), `gamestats.ts` (what recorded matches say about the rules).
+Scripts (`npx vite-node scripts/<name>.ts -- …`): `match.ts` (`--a --b --games --board=48 --jobs=4 --record --out`; never more jobs than the 4 physical cores), `book.ts` (rebuild a book), `nodes.ts` (depth, nodes and speed on one book position), `gamestats.ts` (what recorded matches say about the rules).
 
 **State management** (`src/store/`) — Zustand:
 - `gameStore.ts` — local game (IndexedDB persistence, game tree navigation, undo)
