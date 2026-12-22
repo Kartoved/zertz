@@ -1,3 +1,4 @@
+import { announceVictory } from '../utils/victory';
 import { create } from 'zustand';
 import {
   GameState,
@@ -376,6 +377,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       state: newState,
       winType: 'surrender',
     });
+    if (!get().bots[newState.winner]) announceVictory();
     get().autoSave();
     get().reportBotGame();
   },
@@ -534,6 +536,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     // A bot-vs-bot game is reported once at the end; saving it every move would
     // only flood the games list.
     if (!bothBots(bots)) get().autoSave();
+    if ((state.winner === 'player1' || state.winner === 'player2') && !bots[state.winner]) announceVictory();
     if (state.winner) get().reportBotGame();
     else setTimeout(() => get().triggerBotMove(), 0);
   },

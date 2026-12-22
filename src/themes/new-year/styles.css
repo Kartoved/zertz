@@ -109,3 +109,83 @@ body:has(.theme-game) .ny-snow { display: none; }
   .ny-snow i:nth-child(even) { display: none; }
   .ny-landscape { height: clamp(150px, min(100% - 465px, 64vw), 360px); }
 }
+
+
+.ny-flight, .ny-smoke { opacity: 0; }
+.ny-star, .ny-star-glow, .ny-smoke, .ny-hoof {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+[data-theme="new-year"][data-theme-effects="on"] .theme-header::after {
+  animation: ny-lights 3.8s ease-in-out infinite;
+}
+[data-theme-effects="on"] .ny-star { animation: ny-pulse 3.6s ease-in-out infinite; }
+[data-theme-effects="on"] .ny-star-glow { animation: ny-halo 3.6s ease-in-out infinite; }
+[data-theme-effects="on"] .ny-window { animation: ny-hearth 4.3s ease-in-out infinite; }
+[data-theme-effects="on"] .ny-static-smoke { display: none; }
+[data-theme-effects="on"] .ny-smoke { animation: ny-smoke 7.2s linear infinite; }
+[data-theme-effects="on"] .ny-flight { animation: ny-fly 105s linear 15s infinite; }
+[data-theme-effects="on"] .ny-bob { animation: ny-bob 3s ease-in-out infinite; }
+[data-theme-effects="on"] .ny-hoof { animation: ny-gallop .85s ease-in-out infinite alternate; }
+[data-theme-effects="on"] .ny-hoof-back { animation-direction: alternate-reverse; }
+
+@keyframes ny-lights {
+  0%, 100% { filter: brightness(.94); }
+  46% { filter: brightness(1.12) drop-shadow(0 1px 3px #ffcf7099); }
+}
+@keyframes ny-pulse {
+  50% { transform: scale(1.09); }
+}
+@keyframes ny-halo {
+  0%, 100% { opacity: .6; transform: scale(.92); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+@keyframes ny-hearth {
+  0%, 100% { opacity: .66; }
+  32%, 74% { opacity: 1; }
+  61% { opacity: .74; }
+}
+@keyframes ny-smoke {
+  0% { transform: translate(0, 0) scale(.65); opacity: 0; }
+  12% { transform: translate(-4px, -12px); opacity: .42; }
+  38% { transform: translate(8px, -39px) scale(1.4); opacity: .31; }
+  68% { transform: translate(-11px, -76px) scale(1.9); opacity: .19; }
+  100% { transform: translate(7px, -120px) scale(2.6); opacity: 0; }
+}
+/* One crossing per cycle. Stay hidden between flights. */
+@keyframes ny-fly {
+  0% { transform: translate(-145px, 124px) scale(.73); opacity: 1; }
+  6% { transform: translate(654px, 92px) scale(.73); opacity: 1; }
+  14% { transform: translate(1740px, 135px) scale(.73); opacity: 1; }
+  14.1%, 100% { transform: translate(1740px, 135px) scale(.73); opacity: 0; }
+}
+@keyframes ny-bob {
+  0%, 100% { transform: translateY(4px); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes ny-gallop {
+  from { transform: skewX(-18deg); }
+  to { transform: skewX(21deg); }
+}
+
+.ny-fireworks svg {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(150px, 28vmin, 330px);
+  filter: drop-shadow(0 0 3px currentColor);
+  animation: ny-burst 1.36s ease-out both;
+}
+.ny-fireworks path {
+  stroke-dasharray: 14 110;
+  animation: ny-spark 1.36s cubic-bezier(.18,.62,.45,1) both;
+  animation-delay: inherit;
+}
+@keyframes ny-spark {
+  from { stroke-dashoffset: 14; }
+  to { stroke-dashoffset: -100; }
+}
+@keyframes ny-burst {
+  0%, 100% { opacity: 0; }
+  8%, 46% { opacity: 1; }
+}

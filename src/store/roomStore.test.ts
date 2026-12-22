@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { onVictory } from '../utils/victory';
 import { getValidRemovableRings } from '../game/Board';
 import * as api from '../db/roomsApi';
 import { useRoomStore as store } from './roomStore';
@@ -75,4 +76,48 @@ it('keeps the visitor spectating until the server accepts the password', async (
   expect(store.getState()).toMatchObject({
     myPlayer: 2, pendingPlayerChoice: null, requiresPassword: false, playerNames: { player2: 'Bravo' },
   });
+});
+
+it.each([
+  { seat: 1, winner: 1, analysis: false, expected: 1 },
+  { seat: 2, winner: 1, analysis: false, expected: 0 },
+  { seat: null, winner: 1, analysis: false, expected: 0 },
+  { seat: 1, winner: 1, analysis: true, expected: 0 },
+  { seat: 1, winner: 0, analysis: false, expected: 0 },
+] as const)('celebrates a remote victory once for the winning player only %o', async ({ seat, winner, analysis, expected }) => {
+  const celebrate = vi.fn();
+  const unsubscribe = onVictory(celebrate);
+  try {
+    store.setState({ myPlayer: seat, isAnalyzing: analysis });
+    const { pollRoom, state, gameTree, playerNames } = store.getState();
+    for (const updatedAt of [10, 20]) {
+      vi.mocked(api.getRoomHead).mockResolvedValue({ updatedAt, winner });
+      vi.mocked(api.getRoom).mockResolvedValue({
+        state, tree: gameTree, updatedAt, winner, playerNames,
+      } as Awaited<ReturnType<typeof api.getRoom>>);
+      await pollRoom();
+      expect(store.getState().lastUpdated).toBe(updatedAt);
+    }
+    expect(celebrate).toHaveBeenCalledTimes(expected);
+  } finally {
+    unsubscribe();
+  }
+});
+
+it('waits for the server result even when the local board already shows a win', async () => {
+  const celebrate = vi.fn();
+  const unsubscribe = onVictory(celebrate);
+  try {
+    const { pollRoom, state, gameTree, playerNames } = store.getState();
+    store.setState({ state: { ...state, winner: 'player1', phase: 'gameOver' } });
+    expect(celebrate).not.toHaveBeenCalled();
+    vi.mocked(api.getRoomHead).mockResolvedValue({ updatedAt: 10, winner: 1 });
+    vi.mocked(api.getRoom).mockResolvedValue({
+      state, tree: gameTree, updatedAt: 10, winner: 1, playerNames,
+    } as Awaited<ReturnType<typeof api.getRoom>>);
+    await pollRoom();
+    expect(celebrate).toHaveBeenCalledTimes(1);
+  } finally {
+    unsubscribe();
+  }
 });

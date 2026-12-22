@@ -1,3 +1,4 @@
+import { announceVictory } from '../utils/victory';
 import { create } from 'zustand';
 import { GameState, GameNode, MarbleColor, CaptureMove, Move, Player, PreMoveTree, PreMoveNotice } from '../game/types';
 import {
@@ -66,6 +67,8 @@ interface RoomStore {
   isLoading: boolean;
   error: string | null;
   lastUpdated: number;
+  // The local winner may be an unconfirmed preview or a replayed position.
+  confirmedWinner: number | null;
   winType: string | null;
 
   // Game state
@@ -328,6 +331,7 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
   isLoading: false,
   error: null,
   lastUpdated: 0,
+  confirmedWinner: null,
   winType: null,
 
   state: createInitialState(37),
@@ -402,6 +406,7 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
         playerNames: names,
         isLoading: false,
         lastUpdated: Date.now(),
+        confirmedWinner: null,
         winType: null,
         timeControlBaseMs: timeControl?.baseMs ?? null,
         timeControlIncrementMs: timeControl?.incrementMs ?? null,
@@ -490,6 +495,7 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
         playerNames: names,
         isLoading: false,
         lastUpdated: room.updatedAt,
+        confirmedWinner: room.winner,
         winType: room.winType,
         rated: room.rated,
         user1Rating: room.user1Rating,
@@ -555,6 +561,9 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
       if (room.updatedAt > lastUpdated) {
         const prevWinner = get().state.winner;
         const syncedState = normalizePhaseForCaptures(syncWinnerFromRoom(room.state, room.winner));
+        if (get().confirmedWinner == null && myP && room.winner === myP && !get().isAnalyzing) {
+          announceVictory();
+        }
         if (syncedState.winner && !prevWinner && get().rated) {
           useAuthStore.getState().fetchMe();
         }
@@ -587,6 +596,7 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
           user1Id: room.user1Id,
           user2Id: room.user2Id,
           lastUpdated: room.updatedAt,
+          confirmedWinner: room.winner,
           winType: room.winType,
           selectedMarbleColor: null,
           selectedRingId: null,
@@ -1369,6 +1379,7 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
       isLoading: false,
       error: null,
       lastUpdated: 0,
+      confirmedWinner: null,
       state: createInitialState(37),
       gameTree: rootNode,
       currentNode: rootNode,

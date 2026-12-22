@@ -1,3 +1,4 @@
+import Sleigh from './Sleigh';
 import { memo } from 'react';
 
 const trees = (count: number, y: number, color: string) => (
@@ -34,8 +35,8 @@ function ChristmasTree() {
           </g>
         );
       })}
-      <circle cy="-237" r="48" fill="url(#ny-glow)" />
-      <path d="M0 -263 6 -247 24 -246 10 -234 15 -217 0 -227 -15 -217 -10 -234 -24 -246 -6 -247Z" fill="#ffce55" stroke="#fff5bc" strokeWidth="3" />
+      <circle className="ny-star-glow" cy="-237" r="48" fill="url(#ny-glow)" />
+      <path className="ny-star" d="M0 -263 6 -247 24 -246 10 -234 15 -217 0 -227 -15 -217 -10 -234 -24 -246 -6 -247Z" fill="#ffce55" stroke="#fff5bc" strokeWidth="3" />
       {[-70, 28, 62].map((x, i) => (
         <g key={x} transform={`translate(${x} ${i === 1 ? -32 : -21}) scale(${i === 1 ? 1.3 : 1})`}>
           <rect width="33" height="26" rx="3" fill={i === 1 ? '#e4a034' : '#c93344'} />
@@ -49,7 +50,11 @@ function ChristmasTree() {
 function Cabin() {
   return (
     <g transform="translate(826 201)">
-      <path d="M141 -32 C87 -54 183 -74 133 -94 S117 -128 141 -142" fill="none" stroke="white" strokeWidth="13" opacity=".36" strokeLinecap="round" />
+      <path className="ny-static-smoke" d="M141 -32 C87 -54 183 -74 133 -94 S117 -128 141 -142" fill="none" stroke="white" strokeWidth="13" opacity=".36" strokeLinecap="round" />
+      {[0, 1, 2, 3, 4, 5].map(i => (
+        <circle className="ny-smoke" key={i} cx="139" cy="-40" r="8" fill="white"
+          style={{ animationDelay: `-${i * 1.2}s` }} />
+      ))}
       <path fill="#804539" d="M130 -39H150V14H130Z" />
       <rect x="126" y="-43" width="28" height="10" rx="5" fill="var(--ny-snow)" />
       <path d="M0 49 54 -10 109 49V112H0Z" fill="#b55740" />
@@ -64,7 +69,7 @@ function Cabin() {
       <circle cx="54" cy="27" r="12" fill="#ffdc7d" stroke="#763933" strokeWidth="4" />
       <path d="M54 16v22M43 27h22" stroke="#9b4532" strokeWidth="3" />
       {[74,138,182].map(x => <g key={x} transform={`translate(${x} 80)`}>
-        <circle r="42" fill="url(#ny-glow)" />
+        <circle className="ny-window" r="42" fill="url(#ny-glow)" />
         <rect x="-14" y="-17" width="28" height="34" rx="3" stroke="#572d34" strokeWidth="4" fill="#ffe292" />
         <path d="M-13 0h26M0 -16v32" stroke="#af5135" strokeWidth="3" />
         <rect x="-18" y="16" width="36" height="6" rx="3" fill="var(--ny-snow)" />
@@ -110,6 +115,7 @@ export default memo(function Landscape() {
         <path d="M868 60a32 32 0 1 0 24 45 32 32 0 0 1-24-45" fill="#fff8cc" />
         {Array.from({length: 68}, (_,i) => <path key={i} transform={`translate(${i * 137 % 1600} ${16 + i * 53 % 193}) scale(${.35 + i % 3 * .35})`} d="M0 -8 1.6 -1.6 7 0 1.6 1.6 0 8 -1.6 1.6 -7 0 -1.6 -1.6Z" fill="white" />)}
         <path d="M0 220 175 93 278 162 409 88 598 209 730 122 849 198 1050 95 1230 200 1440 118 1600 174V400H0Z" fill="var(--ny-far)" opacity=".55" />
+        <Sleigh />
         {trees(94, 268, 'var(--ny-far)')}
         {trees(75, 296, 'var(--ny-mid)')}
         <path d="M0 225Q301 204 606 278T1200 246Q1350 212 1600 237V400H0Z" fill="var(--ny-drift)" />
