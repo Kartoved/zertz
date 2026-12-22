@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import { Router } from 'express';
 import { pool } from '../db.js';
 import { authRequired, optionalAuth } from '../middleware/auth.js';
@@ -8,7 +9,7 @@ import { verifySubmittedState, computePremoveResponse } from '../utils/verifySta
 import { validateSetupState } from '../../shared/explorer/validateSetup.js';
 import { parsePremoves, selectPremoveResponse, setNotice, clearNotice } from '../utils/premoveTree.js';
 import { pgUtc } from '../utils/pgTime.js';
-import { moveLimiter, createRoomLimiter, chatLimiter, addTimeLimiter } from '../middleware/rateLimits.js';
+import { seatLimiter, moveLimiter, createRoomLimiter, chatLimiter, addTimeLimiter } from '../middleware/rateLimits.js';
 
 // How much time a "give opponent more time" press adds, by control type.
 // Correspondence games are flagged by increment_ms === -1 (per-move clock that
@@ -136,6 +137,7 @@ router.get('/pending', authRequired, async (req, res) => {
     const userId = req.user.id;
     const result = await pool.query(
       `SELECT id, board_size, creator_player, player1_name, player2_name, rated,
+              seat_password_hash IS NOT NULL AS requires_password,
               time_control_base_ms, time_control_increment_ms, created_at
        FROM rooms
        WHERE winner IS NULL
@@ -147,6 +149,7 @@ router.get('/pending', authRequired, async (req, res) => {
       id: r.id,
       boardSize: r.board_size,
       creatorPlayer: r.creator_player,
+      requiresPassword: r.requires_password,
       player1Name: r.player1_name,
       player2Name: r.player2_name,
       rated: r.rated || false,
@@ -165,6 +168,7 @@ router.get('/open', async (req, res) => {
   try {
     const result = await pool.query(
       `SELECT r.id, r.board_size, r.creator_player, r.player1_name, r.player2_name, r.rated,
+              r.seat_password_hash IS NOT NULL AS requires_password,
               r.time_control_base_ms, r.time_control_increment_ms, r.created_at,
               u.rating AS creator_rating, u.country AS creator_country
        FROM rooms r
@@ -178,6 +182,7 @@ router.get('/open', async (req, res) => {
       id: r.id,
       boardSize: r.board_size,
       creatorPlayer: r.creator_player,
+      requiresPassword: r.requires_password,
       player1Name: r.player1_name,
       player2Name: r.player2_name,
       rated: r.rated || false,
@@ -198,6 +203,7 @@ router.post('/', createRoomLimiter, optionalAuth, async (req, res) => {
   const {
     boardSize = 37,
     creatorPlayer = 1,
+    password = '',
     stateJson,
     treeJson,
     rated = true,
@@ -225,6 +231,12 @@ router.post('/', createRoomLimiter, optionalAuth, async (req, res) => {
   const userId = req.user ? req.user.id : null;
   const userCol = creatorPlayer === 1 ? 'user1_id' : 'user2_id';
   const isTimed = Number.isFinite(timeControlBaseMs) && Number.isFinite(timeControlIncrementMs);
+
+  // 24 UTF-16 code units fit bcrypt's 72-byte input limit even for Unicode.
+  if (typeof password !== 'string' || password.length > 24 || (password && !password.trim())) {
+    return res.status(400).json({ error: 'Invalid room password' });
+  }
+  if (password && !userId) return res.status(401).json({ error: 'Login required' });
 
   if (isTimed && !userId) {
     res.status(401).json({ error: 'Timed invite rooms require authentication' });
@@ -254,9 +266,10 @@ router.post('/', createRoomLimiter, optionalAuth, async (req, res) => {
          clock_p1_ms,
          clock_p2_ms,
          clock_running_since,
-         setup_json
+         setup_json,
+         seat_password_hash
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
        RETURNING id`,
       [
         boardSize,
@@ -271,6 +284,7 @@ router.post('/', createRoomLimiter, optionalAuth, async (req, res) => {
         clockBase,
         now,
         setupJson,
+        password ? await bcrypt.hash(password, 10) : null,
       ]
     );
 
@@ -579,6 +593,7 @@ router.get('/:id', async (req, res) => {
       boardSize: row.board_size,
       currentPlayer: row.current_player,
       creatorPlayer: row.creator_player || 1,
+      requiresPassword: !!row.seat_password_hash,
       winner: row.winner,
       winType: row.win_type,
       stateJson: row.state_json,
@@ -743,6 +758,8 @@ router.put('/:id/state', moveLimiter, authRequired, async (req, res) => {
     winType,
     playerIndex,
     setupJson: room.setup_json,
+    previousStateJson: isUndo ? null : room.state_json,
+    currentPlayer,
   });
   if (!verifyResult.ok) {
     console.warn(`[rooms] state verification failed for room ${id}, player ${playerIndex}: ${verifyResult.reason}`);
@@ -845,19 +862,23 @@ router.put('/:id/state', moveLimiter, authRequired, async (req, res) => {
     nextFirstMoveDeadline = null;
   }
 
-  await pool.query(
+  // A competing request may have handed off the turn since the initial SELECT.
+  // Never let a late placement restore the previous player or reopen a game.
+  const saved = await pool.query(
     `UPDATE rooms SET
        state_json = $2,
        tree_json = $3,
        current_player = $4,
        winner = $5,
+       seat_password_hash = CASE WHEN $5::integer IS NULL THEN seat_password_hash ELSE NULL END,
        win_type = $6,
        clock_p1_ms = $7,
        clock_p2_ms = $8,
        clock_running_since = $9,
        first_move_deadline = $10,
        updated_at = NOW()
-     WHERE id = $1`,
+     WHERE id = $1 AND winner IS NULL
+       AND current_player = $11 AND state_json = $12`,
     [
       id,
       stateJson,
@@ -871,8 +892,14 @@ router.put('/:id/state', moveLimiter, authRequired, async (req, res) => {
       // timezone into these `timestamp without time zone` columns.
       nextClockRunningSince ? pgUtc(new Date(nextClockRunningSince).getTime()) : null,
       nextFirstMoveDeadline ? pgUtc(new Date(nextFirstMoveDeadline).getTime()) : null,
+      room.current_player,
+      room.state_json,
     ]
   );
+  if (!saved.rowCount) {
+    res.status(409).json({ error: 'Позиция уже изменилась' });
+    return;
+  }
 
   let ratingDelta = null;
 
@@ -1119,9 +1146,8 @@ router.put('/:id/players/:index', authRequired, async (req, res) => {
   const { user1_id, user2_id } = seatResult.rows[0];
   const seatOwner = playerIndex === 1 ? user1_id : user2_id;
   const authUserId = Number(req.user.id);
-  // Allow the seat owner to rename; also allow claiming a name on an empty seat
-  // (used by createRoom / joinRoom flows before user1_id/user2_id is set).
-  if (seatOwner != null && Number(seatOwner) !== authUserId) {
+  // Free seats get a name only when the join succeeds.
+  if (seatOwner == null || Number(seatOwner) !== authUserId) {
     res.status(403).json({ error: 'Это место занято другим игроком' });
     return;
   }
@@ -1141,9 +1167,9 @@ router.put('/:id/players/:index', authRequired, async (req, res) => {
 });
 
 // Join room as authenticated user (assign user_id to correct slot)
-router.put('/:id/join', optionalAuth, async (req, res) => {
+router.put('/:id/join', authRequired, seatLimiter, async (req, res) => {
   const { id } = req.params;
-  const { playerIndex } = req.body;
+  const { playerIndex, password } = req.body;
   const userId = req.user ? req.user.id : null;
 
   if (!userId || (playerIndex !== 1 && playerIndex !== 2)) {
@@ -1152,7 +1178,7 @@ router.put('/:id/join', optionalAuth, async (req, res) => {
   }
 
   try {
-    const roomResult = await pool.query('SELECT user1_id, user2_id FROM rooms WHERE id = $1', [id]);
+    const roomResult = await pool.query('SELECT user1_id, user2_id, seat_password_hash FROM rooms WHERE id = $1', [id]);
     if (roomResult.rows.length === 0) {
       res.status(404).json({ error: 'Room not found' });
       return;
@@ -1171,8 +1197,27 @@ router.put('/:id/join', optionalAuth, async (req, res) => {
       return;
     }
 
-    const col = playerIndex === 1 ? 'user1_id' : 'user2_id';
-    await pool.query(`UPDATE rooms SET ${col} = $2 WHERE id = $1`, [id, userId]);
+    if (targetSeatUserId == null) {
+      if (room.seat_password_hash && (
+        typeof password !== 'string' || !password || password.length > 24 ||
+        !(await bcrypt.compare(password, room.seat_password_hash))
+      )) {
+        return res.status(403).json({ error: 'Invalid room password' });
+      }
+
+      // Only one challenger may win the seat. Once both players are bound,
+      // reconnects use their accounts and the password is no longer needed.
+      const col = playerIndex === 1 ? 'user1_id' : 'user2_id';
+      const other = playerIndex === 1 ? 'user2_id' : 'user1_id';
+      const name = playerIndex === 1 ? 'player1_name' : 'player2_name';
+      const claimed = await pool.query(
+        `UPDATE rooms SET ${col} = $2, ${name} = $3, updated_at = NOW(), seat_password_hash = NULL
+         WHERE id = $1 AND winner IS NULL AND ${col} IS NULL AND ${other} IS DISTINCT FROM $2
+           AND seat_password_hash IS NOT DISTINCT FROM $4`,
+        [id, userId, req.user.username, room.seat_password_hash]
+      );
+      if (!claimed.rowCount) return res.status(409).json({ error: 'Seat unavailable' });
+    }
 
     // Both seats filled → open the first-move window (the clock itself starts
     // only after both sides' first moves; see PUT /:id/state). Re-joins don't
@@ -1319,7 +1364,7 @@ router.post('/:id/cancel', authRequired, async (req, res) => {
   const updatedStateJson = JSON.stringify(stateData);
 
   await pool.query(
-    `UPDATE rooms SET winner = 0, win_type = 'cancelled', state_json = $2, updated_at = NOW() WHERE id = $1`,
+    `UPDATE rooms SET winner = 0, win_type = 'cancelled', seat_password_hash = NULL, state_json = $2, updated_at = NOW() WHERE id = $1`,
     [id, updatedStateJson]
   );
 

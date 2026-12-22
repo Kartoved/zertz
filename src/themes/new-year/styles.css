@@ -1,0 +1,111 @@
+html[data-theme="new-year"] {
+  --accent-50: 238 252 248;
+  --accent-100: 211 245 236;
+  --accent-200: 163 230 215;
+  --accent-300: 106 207 191;
+  --accent-400: 53 180 163;
+  --accent-500: 11 125 111;
+  --accent-600: 9 105 95;
+  --accent-700: 9 87 81;
+  --accent-800: 12 70 68;
+  --accent-900: 12 58 59;
+  --accent-950: 6 40 46;
+  --page-image: linear-gradient(168deg, #b4e0e5, #e4f5f4 57%, #a8d2dd);
+  --header-image: linear-gradient(110deg, #ffffff, #edf9f6);
+  --board-background: url('./frost.svg') center / 100% 100% no-repeat, radial-gradient(ellipse at 48% 40%, #b1d9e0, #74a8b8 65%, #487d90);
+  --ring-center: #365065;
+  --ring-edge: #0b2736;
+  --marble-white-0: #fff;
+  --marble-white-1: #f8fcff;
+  --marble-white-2: #dbeaf4;
+  --marble-gray-0: #d7e5eb;
+  --marble-gray-1: #96a5b2;
+  --marble-black-0: #405a6b;
+  --marble-black-1: #152737;
+  --ny-sky: #b8e1ea;
+  --ny-horizon: #ffe8cf;
+  --ny-far: #91b9c6;
+  --ny-mid: #578c9d;
+  --ny-drift: #c1e1eb;
+  --ny-snow: #f4fcff;
+  --ny-branches: #12605e;
+  --ny-light: #268479;
+  --ny-ink: #335b68;
+}
+
+html.dark[data-theme="new-year"] {
+  --page-image: linear-gradient(160deg, #0c2738, #0e3a49 60%, #134756);
+  --header-image: linear-gradient(95deg, #102432, #10333c);
+  --board-background: url('./frost.svg') center / 100% 100% no-repeat, radial-gradient(ellipse at 48% 40%, #83a9bb, #537d94 70%, #285065);
+  --ny-sky: #0e3546;
+  --ny-horizon: #5a8598;
+  --ny-far: #396079;
+  --ny-mid: #173f56;
+  --ny-drift: #709aaf;
+  --ny-snow: #bdd9e7;
+  --ny-branches: #082f37;
+  --ny-light: #105056;
+  --ny-ink: #d5edf0;
+}
+
+[data-theme="new-year"] .theme-header::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  height: 23px;
+  pointer-events: none;
+  background: url('./lights.svg') repeat-x center top;
+}
+
+[data-theme="new-year"] .theme-header { position: relative; margin-bottom: 12px; }
+[data-theme="new-year"] .theme-lobby > main { position: relative; }
+[data-theme="new-year"] .theme-lobby footer {
+  align-self: center;
+  border-radius: 12px;
+  padding: 2px 12px;
+  color: var(--ny-ink);
+  background: color-mix(in srgb, var(--ny-sky) 86%, transparent);
+}
+[data-theme="new-year"] .theme-lobby footer .text-amber-500 { color: inherit; }
+[data-theme="new-year"] .theme-lobby > main .rounded-2xl.shadow-sm {
+  box-shadow: 0 6px 24px #093c4a12;
+}
+.ny-landscape {
+  position: absolute;
+  pointer-events: none;
+  width: 100%;
+  height: clamp(200px, min(46%, 100% - 430px), 510px);
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+}
+.ny-landscape svg {
+  height: 100%;
+  width: auto;
+  min-width: 100%;
+  aspect-ratio: 4;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+.ny-snow i {
+  position: absolute;
+  top: -8px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 4px #fff9;
+  animation: ny-fall linear infinite;
+}
+@keyframes ny-fall {
+  0% { transform: translate(0,0); }
+  45% { transform: translate(24px,46vh); }
+  100% { transform: translate(-12px,calc(100vh + 12px)); }
+}
+body:has(.theme-game) .ny-snow { display: none; }
+@media (max-width: 1023px) {
+  [data-theme="new-year"] .theme-header { margin-bottom: 14px; }
+  .ny-snow i:nth-child(even) { display: none; }
+  .ny-landscape { height: clamp(150px, min(100% - 465px, 64vw), 360px); }
+}

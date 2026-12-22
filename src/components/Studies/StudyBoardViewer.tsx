@@ -443,20 +443,9 @@ export default function StudyBoardViewer({ study, onSaveTree }: { study: StudyNo
           ) : null}
         </div>
 
-        {/* Marble picker (placement phase) */}
-        {boardState.phase === 'placement' && !boardState.winner && (
-          <div className="max-w-[520px] mx-auto mt-3">
-            <MarbleSelector
-              reserve={boardState.reserve}
-              selectedColor={selectedMarble}
-              onSelect={setSelectedMarble}
-              phase={boardState.phase}
-              currentPlayer={boardState.currentPlayer}
-              captures={boardState.captures[boardState.currentPlayer]}
-              stateForCaptures={boardState}
-            />
-          </div>
-        )}
+        <div className="max-w-[520px] mx-auto mt-3">
+          <MarbleSelector state={boardState} selectedColor={selectedMarble} onSelect={setSelectedMarble} />
+        </div>
       </div>
 
       {/* Notation panel + node comment */}

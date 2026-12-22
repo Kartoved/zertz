@@ -56,20 +56,20 @@ export function MarbleDefs({ prefix }: { prefix: string }) {
     <defs>
       {/* Base body colour, lit from the upper left */}
       <radialGradient id={id(prefix, 'white-base')} cx="40%" cy="35%" r="70%">
-        <stop offset="0%" stopColor="#fdfbf6" />
-        <stop offset="55%" stopColor="#efe9de" />
-        <stop offset="85%" stopColor="#d7cebf" />
-        <stop offset="100%" stopColor="#bdb2a2" />
+        <stop offset="0%" stopColor="var(--marble-white-0, #fdfbf6)" />
+        <stop offset="55%" stopColor="var(--marble-white-1, #efe9de)" />
+        <stop offset="85%" stopColor="var(--marble-white-2, #d7cebf)" />
+        <stop offset="100%" stopColor="var(--marble-white-3, #bdb2a2)" />
       </radialGradient>
       <radialGradient id={id(prefix, 'gray-base')} cx="40%" cy="35%" r="70%">
-        <stop offset="0%" stopColor="#d2d7e0" />
-        <stop offset="60%" stopColor="#a4acba" />
-        <stop offset="100%" stopColor="#737c8c" />
+        <stop offset="0%" stopColor="var(--marble-gray-0, #d2d7e0)" />
+        <stop offset="60%" stopColor="var(--marble-gray-1, #a4acba)" />
+        <stop offset="100%" stopColor="var(--marble-gray-2, #737c8c)" />
       </radialGradient>
       <radialGradient id={id(prefix, 'black-base')} cx="40%" cy="35%" r="70%">
-        <stop offset="0%" stopColor="#4d5d80" />
-        <stop offset="55%" stopColor="#25314c" />
-        <stop offset="100%" stopColor="#0e1525" />
+        <stop offset="0%" stopColor="var(--marble-black-0, #4d5d80)" />
+        <stop offset="55%" stopColor="var(--marble-black-1, #25314c)" />
+        <stop offset="100%" stopColor="var(--marble-black-2, #0e1525)" />
       </radialGradient>
 
       {/* Speckle textures (tiled in user space; each marble rotates its copy) */}
@@ -112,7 +112,7 @@ export function Marble({ prefix, color, r, seed = 0, opacity }: {
   opacity?: number;
 }) {
   return (
-    <g opacity={opacity}>
+    <g data-marble={color} opacity={opacity}>
       <circle r={r} fill={`url(#${id(prefix, `${color}-base`)})`} />
       {color !== 'white' && (
         <g transform={`rotate(${(seed * 47) % 360})`}>

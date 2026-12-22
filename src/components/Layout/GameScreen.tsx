@@ -169,9 +169,9 @@ export default function GameScreen() {
   const winnerName = isCancelled ? '' : (state.winner === 'player1' ? playerNames.player1 : playerNames.player2);
   
   return (
-    <div className="h-[100dvh] bg-gray-100 dark:bg-gray-900 flex flex-col overflow-hidden">
+    <div className="theme-page theme-game h-[100dvh] bg-gray-100 dark:bg-gray-900 flex flex-col overflow-hidden">
       {/* Header */}
-      <header className="relative z-50 shrink-0 bg-white dark:bg-gray-800 shadow-sm p-3 md:p-4">
+      <header className="theme-header relative z-50 shrink-0 bg-white dark:bg-gray-800 shadow-sm p-3 md:p-4">
         <div className="max-w-7xl mx-auto grid grid-cols-[minmax(0,1fr)_auto_auto] lg:grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2">
           <div className="flex items-center gap-2 md:gap-4">
             <button
@@ -268,6 +268,7 @@ export default function GameScreen() {
         {/* Left panel - Stats and Controls (desktop only) */}
         <div className={`hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col gap-2 lg:gap-4 min-w-0 lg:overflow-y-auto p-1 ${isGameOver ? 'hidden lg:flex' : ''}`}>
           <GameStats compact={false} />
+          <MarbleSelector readOnly={botVsBot || botStuck || isBotTurn} />
 
           {!isGameOver && (
             <div className="p-3 bg-white dark:bg-gray-800 rounded-lg shadow-sm">
@@ -278,9 +279,7 @@ export default function GameScreen() {
                   <Bot size={18} strokeWidth={1.8} />
                   {t.botThinking}
                 </div>
-              ) : (
-                <MarbleSelector />
-              )}
+              ) : null}
               <div className="mt-3">
                 <ControlPanel onSurrender={() => setShowSurrenderConfirm(true)} hideResign={botVsBot} />
               </div>
@@ -357,8 +356,10 @@ export default function GameScreen() {
             name={playerNames.player2}
             showActionsMenu={false}
           />
-          {/* Marble picker (mobile, when placement phase) */}
-          {!isGameOver && (botVsBot || botStuck || state.phase === 'placement') && (
+          <div className="lg:hidden p-2 bg-white dark:bg-gray-800">
+            <MarbleSelector compact readOnly={botVsBot || botStuck || isBotTurn} />
+          </div>
+          {!isGameOver && (botVsBot || botStuck || (isBotTurn && state.phase === 'placement')) && (
             <div className="lg:hidden p-2 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
               {botVsBot || botStuck ? (
                 botWatchControls
@@ -367,9 +368,7 @@ export default function GameScreen() {
                   <Bot size={18} strokeWidth={1.8} />
                   {t.botThinking}
                 </div>
-              ) : (
-                <MarbleSelector compact />
-              )}
+              ) : null}
             </div>
           )}
           {!isGameOver && <div className="lg:hidden p-2 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">

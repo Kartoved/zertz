@@ -36,6 +36,7 @@ export default function OnlineChallengeModal({
   const [selectedBoardSize, setSelectedBoardSize] = useState<37 | 48 | 61>(initialStartState?.boardSize ?? initialBoardSize);
   const [selectedPreset, setSelectedPreset] = useState<TimePresetId>(initialPreset);
   const [selectedPlayer, setSelectedPlayer] = useState<1 | 2 | 'random'>(1);
+  const [password, setPassword] = useState('');
   const [isRated, setIsRated] = useState(!initialStartState);
   const [createdRoomId, setCreatedRoomId] = useState<number | null>(null);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -228,8 +229,18 @@ export default function OnlineChallengeModal({
                 </div>
               )}
 
+              {user && (
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-200">
+                  {t.roomPassword}
+                  <input type="password" autoComplete="new-password" maxLength={24}
+                    value={password} onChange={e => setPassword(e.target.value)}
+                    className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 font-normal" />
+                  <span className="block mt-1 text-xs font-normal text-gray-500 dark:text-gray-400">{t.roomPasswordHint}</span>
+                </label>
+              )}
+
               <button
-                disabled={isCreatingRoom}
+                disabled={isCreatingRoom || (!!password && !password.trim())}
                 onClick={async () => {
                   try {
                     const player = selectedPlayer === 'random' 
@@ -241,8 +252,10 @@ export default function OnlineChallengeModal({
                       player,
                       user ? isRated : false,
                       { baseMs: preset.baseMs, incrementMs: preset.incrementMs },
-                      importState
+                      importState,
+                      password || undefined
                     );
+                    setPassword('');
                     setCreatedRoomId(roomId);
                     setOnlineStep('link');
                     // Make rooms list re-poll fast to show outgoing game immediately

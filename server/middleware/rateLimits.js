@@ -9,6 +9,17 @@ export const authLimiter = rateLimit({
   message: { error: 'Too many auth attempts, please try again later' },
 });
 
+// Count failed seat claims per signed-in player. Reconnecting is free.
+export const seatLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  keyGenerator: req => String(req.user.id),
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many join attempts' },
+});
+
 // Chat flood protection (global chat + room chat).
 export const chatLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 min

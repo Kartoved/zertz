@@ -14,6 +14,27 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Theme artwork sits over the existing light and dark surface colours. */
+.theme-page {
+  background-image: var(--page-image, none);
+  background-size: cover;
+  background-position: center;
+}
+
+.theme-header {
+  background-image: var(--header-image, none);
+  background-size: cover;
+  background-position: center;
+}
+
+.theme-board {
+  background: var(--board-background, radial-gradient(circle at center, #8A9AAB, #5A6978));
+}
+
+.theme-effects * {
+  pointer-events: none;
+}
+
 .ring-shadow {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }

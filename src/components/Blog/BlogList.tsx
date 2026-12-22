@@ -22,8 +22,8 @@ export default function BlogList() {
   const lang = (locale === 'ru' || locale === 'eo') ? locale : 'en';
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
-      <header className="bg-white dark:bg-gray-800 shadow-sm p-3 md:p-4">
+    <div className="theme-page min-h-screen bg-gray-100 dark:bg-gray-900">
+      <header className="theme-header bg-white dark:bg-gray-800 shadow-sm p-3 md:p-4">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
           <button
             onClick={() => navigate('/')}

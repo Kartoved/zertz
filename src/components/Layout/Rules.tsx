@@ -7,7 +7,7 @@ export default function Rules() {
   const { setScreen, previousScreen } = useUIStore();
   
   return (
-    <div className="min-h-screen p-6 bg-gray-100 dark:bg-gray-900">
+    <div className="theme-page min-h-screen p-6 bg-gray-100 dark:bg-gray-900">
       <div className="max-w-2xl mx-auto">
         <button
           onClick={() => setScreen(previousScreen)}

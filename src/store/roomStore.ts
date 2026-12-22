@@ -127,11 +127,13 @@ interface RoomStore {
     creatorPlayer?: 1 | 2,
     rated?: boolean,
     timeControl?: FischerTimeControl | null,
-    startState?: GameState | null
+    startState?: GameState | null,
+    password?: string
   ) => Promise<number>;
   pendingPlayerChoice: 1 | 2 | null;
+  requiresPassword: boolean;
   joinRoom: (roomId: number | string, options?: { watchOnly?: boolean }) => Promise<boolean>;
-  claimSeat: () => Promise<void>;
+  claimSeat: (password?: string) => Promise<'ok' | 'invalidPassword' | 'seatUnavailable' | 'seatAttempts' | 'seatJoinFailed'>;
   declineSeat: () => void;
   pollRoom: () => Promise<void>;
   pollMessages: () => Promise<void>;
@@ -307,6 +309,10 @@ function persistAnalysisLocal(snapshot: {
 }
 
 const _initialRoot = createRootNode();
+// Keep both clicks responsive, but send the completed turn after its placement.
+const placementWrites = new WeakMap<GameNode, Promise<unknown>>();
+let joinGeneration = 0;
+
 export const useRoomStore = create<RoomStore>((set, get) => ({
   ...(() => {
     const defaults = getDefaultPlayerNames();
@@ -349,6 +355,7 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
   messages: [],
   lastMessageId: 0,
   pendingPlayerChoice: null,
+  requiresPassword: false,
 
   isAnalyzing: false,
   analysisState: null,
@@ -362,7 +369,7 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
   tournamentId: null,
   berserk: null,
 
-  createRoom: async (boardSize, creatorPlayer = 1, rated = true, timeControl = null, startState = null) => {
+  createRoom: async (boardSize, creatorPlayer = 1, rated = true, timeControl = null, startState = null, password) => {
     set({ isLoading: true, error: null });
     try {
       // startState (imported ZIP) overrides the standard board; its size wins.
@@ -371,7 +378,7 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
       const setupJson = startState ? serializeState(startState) : null;
       const rootNode = createRootNode();
 
-      const roomId = await roomsApi.createRoom(size, initialState, rootNode, creatorPlayer, rated, timeControl, setupJson);
+      const roomId = await roomsApi.createRoom(size, initialState, rootNode, creatorPlayer, rated, timeControl, setupJson, password);
       
       const authUser = useAuthStore.getState().user;
       const names = { ...getDefaultPlayerNames() };
@@ -384,6 +391,7 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
       set({
         roomId,
         myPlayer: creatorPlayer,
+        requiresPassword: !!password,
         creatorPlayer,
         user1Id: creatorPlayer === 1 ? authUser?.id ?? null : null,
         user2Id: creatorPlayer === 2 ? authUser?.id ?? null : null,
@@ -413,9 +421,11 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
   },
 
   joinRoom: async (roomId, options) => {
+    const generation = ++joinGeneration;
     set({ isLoading: true, error: null });
     try {
       const room = await roomsApi.getRoom(roomId);
+      if (generation !== joinGeneration) return false;
       if (!room) {
         set({ error: 'Room not found', isLoading: false });
         return false;
@@ -462,12 +472,14 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
         } catch { /* ignore join errors */ }
       }
 
+      if (generation !== joinGeneration) return false;
       const syncedState = normalizePhaseForCaptures(syncWinnerFromRoom(room.state, room.winner));
 
       set({
         roomId: numericRoomId,
         myPlayer,
         pendingPlayerChoice,
+        requiresPassword: room.requiresPassword,
         creatorPlayer: room.creatorPlayer,
         user1Id: myPlayer === 1 && authUser ? authUser.id : room.user1Id,
         user2Id: myPlayer === 2 && authUser ? authUser.id : room.user2Id,
@@ -516,29 +528,30 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
 
       return true;
     } catch (err) {
+      if (generation !== joinGeneration) return false;
       set({ error: 'Failed to join room', isLoading: false });
       return false;
     }
   },
 
   pollRoom: async () => {
-    const { roomId } = get();
-    if (!roomId || get().pendingMoveCount > 0) return;
+    const { roomId, state: initialState, pendingMoveCount } = get();
+    if (!roomId || pendingMoveCount > 0) return;
 
+    // A whole turn can start and finish while either GET is in flight.
+    // The counter alone is then zero again, but the position has changed.
+    const stale = () => {
+      const current = get();
+      return current.roomId !== roomId || current.state !== initialState || current.pendingMoveCount > 0;
+    };
     try {
-      // Fast path: check only updatedAt before pulling the full blob.
       const head = await roomsApi.getRoomHead(roomId);
-      if (!head) return;
-      if (get().pendingMoveCount > 0) return;
-
-      const { lastUpdated, myPlayer: myP } = get();
-      if (head.updatedAt <= lastUpdated) return; // nothing changed
+      if (!head || stale() || head.updatedAt <= get().lastUpdated) return;
 
       const room = await roomsApi.getRoom(roomId);
-      if (!room || get().pendingMoveCount > 0) return;
+      if (!room || stale()) return;
 
-      // Re-check after the full fetch: a concurrent handlePlacement could have
-      // updated lastUpdated in the store between the HEAD call and now.
+      const { lastUpdated, myPlayer: myP } = get();
       if (room.updatedAt > lastUpdated) {
         const prevWinner = get().state.winner;
         const syncedState = normalizePhaseForCaptures(syncWinnerFromRoom(room.state, room.winner));
@@ -687,7 +700,7 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
 
   handlePlacement: async (ringId, opts) => {
     const { state, selectedMarbleColor, roomId, currentNode, gameTree, playerNames, myPlayer, timeControlIncrementMs } = get();
-    if (!selectedMarbleColor || !roomId || !myPlayer) return;
+    if (!selectedMarbleColor || !roomId || !myPlayer || state.winner || state.phase !== 'placement') return;
     // Turn enforcement
     const myPlayerStr = myPlayer === 1 ? 'player1' : 'player2';
     if (state.currentPlayer !== myPlayerStr) return;
@@ -729,7 +742,14 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
         // turn is completed and confirmed after the ring removal step.
         if (!confirmGate) {
           const currentPlayerNum = state.currentPlayer === 'player1' ? 1 : 2;
-          await roomsApi.updateRoomState(roomId, newState, gameTree, currentPlayerNum as 1 | 2, null, null, myPlayer || undefined);
+          const write = roomsApi.updateRoomState(roomId, newState, gameTree, currentPlayerNum as 1 | 2, null, null, myPlayer);
+          placementWrites.set(newNode, write);
+          try {
+            await write;
+          } finally {
+            placementWrites.delete(newNode);
+          }
+          if (get().state !== newState) return;
         }
         await persistOnlineGame(roomId, newState, gameTree, playerNames, null);
       }
@@ -745,7 +765,7 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
     if (!roomId || !myPlayer) return;
     // Turn enforcement (ring removal is still current player's turn)
     const myPlayerStrRR = myPlayer === 1 ? 'player1' : 'player2';
-    if (state.currentPlayer !== myPlayerStrRR) return;
+    if (state.currentPlayer !== myPlayerStrRR || state.winner || state.phase !== 'ringRemoval') return;
 
     const validRings = getValidRemovableRings(state.rings);
     if (!validRings.includes(ringId)) return;
@@ -766,6 +786,10 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
 
       // Ring removal completes the placement turn — gate the send in correspondence.
       const submit = async () => {
+        // The final snapshot contains the entire turn, so it can also
+        // recover from a failed intermediate write (logged by handlePlacement).
+        const placement = placementWrites.get(currentNode);
+        if (placement) await placement.catch(() => undefined);
         const winnerNum = winner === 'player1' ? 1 : winner === 'player2' ? 2 : null;
         const currentPlayerNum = newState.currentPlayer === 'player1' ? 1 : 2;
         const res = await roomsApi.updateRoomState(roomId, newState, gameTree, currentPlayerNum as 1 | 2, winnerNum, winType, myPlayer || undefined);
@@ -997,31 +1021,39 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
     }
   },
 
-  claimSeat: async () => {
+  claimSeat: async (password) => {
     const { roomId, pendingPlayerChoice, playerNames } = get();
     const authUser = useAuthStore.getState().user;
-    if (!roomId || !pendingPlayerChoice || !authUser) return;
+    if (!roomId || !pendingPlayerChoice || !authUser) return 'seatJoinFailed';
+    const generation = joinGeneration;
 
     const names = { ...playerNames };
     if (pendingPlayerChoice === 1) names.player1 = authUser.username;
     else names.player2 = authUser.username;
 
-    await roomsApi.updatePlayerName(roomId, pendingPlayerChoice, authUser.username);
     try {
-      await fetch(`${API_BASE}/api/rooms/${roomId}/join`, {
+      const response = await fetch(`${API_BASE}/api/rooms/${roomId}/join`, {
         method: 'PUT',
         headers: authHeaders(),
-        body: JSON.stringify({ playerIndex: pendingPlayerChoice }),
+        body: JSON.stringify({ playerIndex: pendingPlayerChoice, password }),
       });
-    } catch { /* ignore */ }
+      if (response.status === 403) return 'invalidPassword';
+      if (response.status === 409) return 'seatUnavailable';
+      if (response.status === 429) return 'seatAttempts';
+      if (!response.ok || generation !== joinGeneration) return 'seatJoinFailed';
+    } catch {
+      return 'seatJoinFailed';
+    }
 
     set({
+      requiresPassword: false,
       myPlayer: pendingPlayerChoice,
       pendingPlayerChoice: null,
       playerNames: names,
       user1Id: pendingPlayerChoice === 1 ? authUser.id : get().user1Id,
       user2Id: pendingPlayerChoice === 2 ? authUser.id : get().user2Id,
     });
+    return 'ok';
   },
 
   declineSeat: () => {
@@ -1324,6 +1356,7 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
   },
 
   reset: () => {
+    ++joinGeneration;
     const rootNode = createRootNode();
     set({
       pendingMoveCount: 0,
@@ -1359,6 +1392,7 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
       firstMoveDeadline: null,
       messages: [],
       lastMessageId: 0,
+      requiresPassword: false,
       pendingPlayerChoice: null,
       isAnalyzing: false,
       analysisState: null,

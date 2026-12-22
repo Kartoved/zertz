@@ -144,8 +144,8 @@ function HexRing({
       />
       <defs>
         <radialGradient id={`ring-gradient-${gid}`}>
-          <stop offset="0%" stopColor="#4a4a4a" />
-          <stop offset="100%" stopColor="#000000" />
+          <stop offset="0%" stopColor="var(--ring-center, #4a4a4a)" />
+          <stop offset="100%" stopColor="var(--ring-edge, #000000)" />
         </radialGradient>
       </defs>
       <path

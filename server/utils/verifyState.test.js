@@ -50,6 +50,24 @@ describe('verifySubmittedState', () => {
     expect(result).toEqual({ ok: true });
   });
 
+  it('requires an opening turn to pass play and rejects its late replay', () => {
+    const move = { type: 'placement', data: { marbleColor: 'white', ringId: '0,3', removedRingId: '0,0' } };
+    const state = createInitialState(37);
+    const previousStateJson = serializeState(state);
+    applyMove(state, move);
+    normalizePhase(state);
+    const request = {
+      stateJson: serializeState(state), previousStateJson,
+      treeJson: JSON.stringify(makeTreeWithMoves([move])),
+      boardSize: 37, winType: null, playerIndex: 1, currentPlayer: 2,
+    };
+    expect(verifySubmittedState(request)).toEqual({ ok: true });
+    expect(verifySubmittedState({ ...request, currentPlayer: 1 }).reason).toBe('wrong-turn');
+    expect(verifySubmittedState({
+      ...request, previousStateJson: JSON.stringify({ moveNumber: 3 }),
+    }).reason).toBe('stale-move');
+  });
+
   it('rejects when client claims extra captures', () => {
     const boardSize = 37;
     const move = { type: 'placement', data: { marbleColor: 'white', ringId: '0,3', removedRingId: '0,0' } };

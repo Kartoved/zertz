@@ -157,9 +157,9 @@ export default function StudiesScreen() {
   );
 
   return (
-    <div className="h-screen h-[100dvh] flex flex-col bg-gray-50 dark:bg-gray-900">
+    <div className="theme-page theme-game h-screen h-[100dvh] flex flex-col bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <header className="flex items-center gap-3 px-4 py-2 bg-white dark:bg-gray-800 shadow-sm flex-shrink-0">
+      <header className="theme-header flex items-center gap-3 px-4 py-2 bg-white dark:bg-gray-800 shadow-sm flex-shrink-0">
         <button onClick={goBack} className="text-lg font-bold text-gray-900 dark:text-white hover:opacity-70">← ZERTZ</button>
         <span className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">{t.studies}</span>
         {showSidebar && (

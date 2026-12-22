@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs><linearGradient id="pine" x2="0" y2="1"><stop stop-color="#188878"/><stop offset="1" stop-color="#063c45"/></linearGradient></defs>
+<rect width="64" height="64" rx="15" fill="url(#pine)"/>
+<path d="M31 14 52 26V47L31 59 10 47V26Z" fill="none" stroke="#ffdfa0" stroke-width="2.4"/>
+<circle cx="22" cy="41" r="8" fill="#f7f8ed"/><circle cx="40" cy="41" r="8" fill="#102332" stroke="#7abfb6"/>
+<circle cx="31" cy="26" r="8" fill="#a3c1ca"/>
+<path d="M14 17Q19 1 31 3Q49 4 53 21L42 14 40 23Z" fill="#eb3c44"/>
+<path d="M39 10 43 16 40 21 35 21Z" fill="#b62438"/>
+<path d="M13 17Q26 13 41 22" fill="none" stroke="#fffbed" stroke-width="7" stroke-linecap="round"/>
+<circle cx="53" cy="21" r="5" fill="#fffbed"/></svg>

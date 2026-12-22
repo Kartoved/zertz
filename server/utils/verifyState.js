@@ -108,9 +108,11 @@ function ringsMatch(serverRings, clientRings) {
  * @param {37|48|61} args.boardSize
  * @param {string|null} args.winType  e.g. 'surrender', 'white', null.
  * @param {1|2} args.playerIndex  Submitting player (derived from auth).
+ * @param {string|null} [args.previousStateJson] Stored position for ordinary moves.
+ * @param {1|2} [args.currentPlayer] Seat to store after this request.
  * @returns {{ok: true} | {ok: false, reason: string}}
  */
-export function verifySubmittedState({ stateJson, treeJson, boardSize, winType, playerIndex, setupJson }) {
+export function verifySubmittedState({ stateJson, treeJson, boardSize, winType, playerIndex, setupJson, previousStateJson, currentPlayer }) {
   let tree, clientState;
   try { tree = JSON.parse(treeJson); }
   catch { return { ok: false, reason: 'bad-tree-json' }; }
@@ -125,6 +127,20 @@ export function verifySubmittedState({ stateJson, treeJson, boardSize, winType, 
       return { ok: false, reason: 'surrender-must-credit-opponent' };
     }
     return { ok: true };
+  }
+
+  // A delayed request can arrive after both players have moved, when the
+  // same seat is on turn again. Only a completed turn advances the number.
+  if (previousStateJson) {
+    const previous = JSON.parse(previousStateJson);
+    const pending = !!clientState.pendingPlacement;
+    const nextSeat = pending ? playerIndex : 3 - playerIndex;
+    if (clientState.moveNumber !== (previous.moveNumber ?? 1) + (pending ? 0 : 1)) {
+      return { ok: false, reason: 'stale-move' };
+    }
+    if (currentPlayer !== nextSeat || clientState.currentPlayer !== `player${nextSeat}`) {
+      return { ok: false, reason: 'wrong-turn' };
+    }
   }
 
   // Intermediate state (between placement and ringRemoval): skip verification.

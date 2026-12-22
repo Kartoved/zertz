@@ -16,6 +16,7 @@ export interface RoomData {
   boardSize: 37 | 48 | 61;
   currentPlayer: 1 | 2;
   creatorPlayer: 1 | 2;
+  requiresPassword: boolean;
   winner: number | null;
   winType: string | null;
   stateJson: string;
@@ -57,7 +58,8 @@ export async function createRoom(
   creatorPlayer: 1 | 2 = 1,
   rated: boolean = true,
   timeControl?: FischerTimeControl | null,
-  setupJson?: string | null
+  setupJson?: string | null,
+  password?: string
 ): Promise<number> {
   const response = await fetch(`${API_BASE}/api/rooms`, {
     method: 'POST',
@@ -71,6 +73,7 @@ export async function createRoom(
       timeControlBaseMs: timeControl?.baseMs ?? null,
       timeControlIncrementMs: timeControl?.incrementMs ?? null,
       setupJson: setupJson ?? null,
+      password,
     }),
   });
 
@@ -94,6 +97,7 @@ export async function getRoom(id: number | string): Promise<{
   tree: GameNode;
   currentPlayer: 1 | 2;
   creatorPlayer: 1 | 2;
+  requiresPassword: boolean;
   user1Id: number | null;
   user2Id: number | null;
   winner: number | null;
@@ -133,6 +137,7 @@ export async function getRoom(id: number | string): Promise<{
     tree: deserializeTree(data.treeJson),
     currentPlayer: data.currentPlayer,
     creatorPlayer: data.creatorPlayer || 1,
+    requiresPassword: !!data.requiresPassword,
     user1Id: data.user1Id,
     user2Id: data.user2Id,
     winner: data.winner,
@@ -288,6 +293,7 @@ export interface PendingRoom {
   id: number;
   boardSize: number;
   creatorPlayer: number;
+  requiresPassword: boolean;
   player1Name: string;
   player2Name: string;
   rated: boolean;

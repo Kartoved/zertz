@@ -71,6 +71,7 @@ export function RoomScreen() {
     playerNames,
     myPlayer,
     pendingPlayerChoice,
+    requiresPassword,
     user1Id,
     user2Id,
     isLoading,
@@ -135,6 +136,13 @@ export function RoomScreen() {
     tournamentId,
     berserk,
   } = useRoomStore();
+  const [seatPassword, setSeatPassword] = useState('');
+  const [seatError, setSeatError] = useState('');
+  const [joiningSeat, setJoiningSeat] = useState(false);
+  useEffect(() => {
+    setSeatPassword('');
+    setSeatError('');
+  }, [roomId, pendingPlayerChoice]);
   const { user } = useAuthStore();
   const isAuthed = !!user;
 
@@ -143,7 +151,7 @@ export function RoomScreen() {
       joinRoom(roomId, { watchOnly });
     }
     return () => reset();
-  }, [roomId, watchOnly]);
+  }, [roomId, watchOnly, user?.id]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -567,23 +575,15 @@ export function RoomScreen() {
   const mobileOpponentStrip = renderMobilePlayerStrip(topSlot, topClockMs, topRating, topCountry, topUserId);
   const mobileYouStrip = renderMobilePlayerStrip(bottomSlot, bottomClockMs, bottomRating, bottomCountry, bottomUserId);
 
-  // Marble picker (mobile): visible when in placement phase and acting player has agency.
-  const shouldShowMobileMarblePicker = boardState.phase === 'placement' && !boardState.winner &&
-    (isAnalyzing || isMyTurn);
-  const mobileMarblePicker = shouldShowMobileMarblePicker ? (
-    <div className="lg:hidden p-2 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
-      <MarbleSelector
-        compact
-        reserve={boardState.reserve}
-        selectedColor={selectedMarbleColor}
-        onSelect={isAnalyzing ? analysisSelectMarbleColor : selectMarbleColor}
-        captures={boardState.captures[boardState.currentPlayer]}
-        phase={boardState.phase}
-        currentPlayer={boardState.currentPlayer}
-        stateForCaptures={boardState}
-      />
-    </div>
-  ) : null;
+  const marblePicker = (compact = false) => (
+    <MarbleSelector
+      compact={compact}
+      state={boardState}
+      readOnly={!isAnalyzing && !isMyTurn}
+      selectedColor={selectedMarbleColor}
+      onSelect={isAnalyzing ? analysisSelectMarbleColor : selectMarbleColor}
+    />
+  );
 
   const liveActions = !state.winner && !isSpectator && !isAnalyzing ? (
     <div className={`grid gap-2 ${canGiveTime ? 'grid-cols-3 lg:grid-cols-2' : 'grid-cols-2'}`}>
@@ -653,7 +653,7 @@ export function RoomScreen() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
+      <div className="theme-page min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
         <div className="text-xl text-gray-600 dark:text-gray-400">{t.loading}</div>
       </div>
     );
@@ -661,7 +661,7 @@ export function RoomScreen() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100 dark:bg-gray-900 gap-4">
+      <div className="theme-page min-h-screen flex flex-col items-center justify-center bg-gray-100 dark:bg-gray-900 gap-4">
         <div className="text-xl text-red-500">{error}</div>
         <button
           onClick={() => navigate('/')}
@@ -685,7 +685,7 @@ export function RoomScreen() {
   };
 
   return (
-    <div className="h-screen h-[100dvh] overflow-hidden bg-gray-100 dark:bg-gray-900 flex flex-col overflow-x-hidden">
+    <div className="theme-page theme-game h-screen h-[100dvh] overflow-hidden bg-gray-100 dark:bg-gray-900 flex flex-col overflow-x-hidden">
       {/* Arena: berserk prompt (pre-first-move) / back-to-arena (game over) */}
       {tournamentId && (
         <div className="fixed top-16 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2 pointer-events-none">
@@ -710,7 +710,7 @@ export function RoomScreen() {
         </div>
       )}
       {/* Header */}
-      <header className="relative z-50 shrink-0 bg-white dark:bg-gray-800 shadow-sm p-3 md:p-4">
+      <header className="theme-header relative z-50 shrink-0 bg-white dark:bg-gray-800 shadow-sm p-3 md:p-4">
         <div className="max-w-7xl mx-auto grid grid-cols-[minmax(0,1fr)_auto_auto] lg:grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2">
           <div className="flex flex-wrap min-w-0 items-center gap-2 md:gap-4">
             <button
@@ -973,6 +973,10 @@ export function RoomScreen() {
             )}
           </div>
 
+          <div className="p-3 bg-white dark:bg-gray-800 rounded-lg">
+            {marblePicker()}
+          </div>
+
           {/* Spectator badge — visible to anyone watching, even anonymous */}
           {isSpectator && (
             <div className="col-span-1 sm:col-span-2 lg:col-span-1 px-3 py-2 bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 rounded-lg text-center text-sm text-yellow-700 dark:text-yellow-300 font-medium">
@@ -1002,17 +1006,6 @@ export function RoomScreen() {
                     </div>
                   )}
                 </div>
-              )}
-              {isAnalyzing && boardState.phase === 'placement' && !boardState.winner && (
-                <MarbleSelector
-                  reserve={boardState.reserve}
-                  selectedColor={selectedMarbleColor}
-                  onSelect={analysisSelectMarbleColor}
-                  captures={boardState.captures[boardState.currentPlayer]}
-                  phase={boardState.phase}
-                  currentPlayer={boardState.currentPlayer}
-                  stateForCaptures={boardState}
-                />
               )}
               {isAnalyzing && analysisCurrentNode && analysisCurrentNode.id !== analysisStartNodeId && (
                 <button
@@ -1050,18 +1043,7 @@ export function RoomScreen() {
           {/* Live participant action panel — active participant, not in analysis */}
           {!state.winner && !isSpectator && !isAnalyzing && (
             <div className="p-3 bg-white dark:bg-gray-800 rounded-lg col-span-1 sm:col-span-2 lg:col-span-1">
-              {state.phase === 'placement' && (
-                <MarbleSelector
-                  reserve={state.reserve}
-                  selectedColor={selectedMarbleColor}
-                  onSelect={selectMarbleColor}
-                  captures={state.captures[state.currentPlayer]}
-                  phase={state.phase}
-                  currentPlayer={state.currentPlayer}
-                  stateForCaptures={state}
-                />
-              )}
-              <div className={state.phase === 'placement' ? 'mt-3' : ''}>{liveActions}</div>
+              {liveActions}
             </div>
           )}
 
@@ -1069,6 +1051,10 @@ export function RoomScreen() {
 
         {/* Center - Board (mobile: framed by compact strips; desktop: just the board) */}
         <div className={`flex-1 min-w-0 lg:min-h-0 flex-col [&>*]:shrink-0 ${mobileTab !== 'game' ? 'hidden lg:flex' : 'flex'}`}>
+          <div className="p-3 bg-white dark:bg-gray-800 rounded-lg">
+            {marblePicker()}
+          </div>
+
           {/* Spectator badge (mobile) */}
           {isSpectator && (
             <div className="lg:hidden mx-3 mt-1 px-2 py-1 bg-yellow-50 dark:bg-yellow-900/30 border border-yellow-200 dark:border-yellow-700 rounded text-center text-xs text-yellow-700 dark:text-yellow-300 font-medium">
@@ -1130,7 +1116,9 @@ export function RoomScreen() {
           {/* You strip (mobile only) */}
           {mobileYouStrip}
           {/* Marble picker (mobile only, conditional) */}
-          {mobileMarblePicker}
+          <div className="lg:hidden p-2 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+            {marblePicker(true)}
+          </div>
           {liveActions && <div className="lg:hidden p-2 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">{liveActions}</div>}
           {isAnalyzing && analysisCurrentNode?.parent && <div className="lg:hidden p-2 bg-white dark:bg-gray-800">
             <button type="button" onClick={() => analysisCurrentNode.parent && analysisNavigateToNode(analysisCurrentNode.parent)}
@@ -1299,27 +1287,45 @@ export function RoomScreen() {
       {pendingPlayerChoice && (
         <div className="fixed inset-0 bg-black/50 z-[80] flex items-center justify-center p-4">
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-sm w-full overflow-hidden">
-            <div className="p-5 text-center">
+            <form className="p-5 text-center" onSubmit={async e => {
+              e.preventDefault();
+              if (joiningSeat) return;
+              setJoiningSeat(true);
+              setSeatError('');
+              const result = await claimSeat(requiresPassword ? seatPassword : undefined);
+              setJoiningSeat(false);
+              if (result !== 'ok') setSeatError(t[result]);
+            }}>
               <CircleDot size={28} className="mx-auto mb-2" />
               <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-1">{t.joinSeatTitle}</h2>
               <p className="text-sm text-gray-600 dark:text-gray-300 mb-5">{t.joinSeatPrompt}</p>
+              {requiresPassword && (
+                <label className="block mb-4 text-sm text-left text-gray-800 dark:text-gray-100">
+                  {t.roomPassword}
+                  <input type="password" autoComplete="off" maxLength={24} required autoFocus
+                    value={seatPassword} onChange={e => { setSeatPassword(e.target.value); setSeatError(''); }}
+                    className="mt-1 w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2" />
+                </label>
+              )}
+              {seatError && <p role="alert" className="mb-3 text-sm text-red-600 dark:text-red-400">{seatError}</p>}
               <div className="flex gap-3">
                 <button
                   type="button"
+                  disabled={joiningSeat}
                   onClick={declineSeat}
                   className="flex-1 py-2 px-4 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded-lg font-semibold hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors"
                 >
                   <Eye size={15} className="inline mr-1.5" />{t.watchGame}
                 </button>
                 <button
-                  type="button"
-                  onClick={claimSeat}
-                  className="flex-1 py-2 px-4 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-semibold transition-colors"
+                  type="submit"
+                  disabled={joiningSeat || (requiresPassword && !seatPassword.trim())}
+                  className="disabled:opacity-50 flex-1 py-2 px-4 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-semibold transition-colors"
                 >
                   <Play size={15} className="inline mr-1.5" />{t.joinAsPlayer}
                 </button>
               </div>
-            </div>
+            </form>
           </div>
         </div>
       )}

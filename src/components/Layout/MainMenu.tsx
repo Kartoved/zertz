@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import { ThemeSettings } from '../../themes/ThemeSettings';
+import { useTheme } from '../../themes/ThemeProvider';
+import React, { Suspense, useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUIStore, Language } from '../../store/uiStore';
 import { useGameStore } from '../../store/gameStore';
@@ -99,6 +101,7 @@ export function isMyTurnInGame(
 
 export default function MainMenu() {
   const navigate = useNavigate();
+  const theme = useTheme();
   const { setScreen, toggleDarkMode, isDarkMode, language, setLanguage, pushEnabled, pushPending, togglePush } = useUIStore();
   const { t } = useI18n();
   const { newGame, newBotGame, savedGames, refreshSavedGames, loadSavedGame } = useGameStore();
@@ -232,12 +235,13 @@ export default function MainMenu() {
   }, [currentGames, user?.username]);
 
   return (
-    <div className="h-screen h-[100dvh] overflow-hidden flex flex-col bg-gray-100 dark:bg-gray-900">
+    <div className="theme-page theme-lobby h-screen h-[100dvh] overflow-hidden flex flex-col bg-gray-100 dark:bg-gray-900">
+      {theme.LobbyArt && <Suspense fallback={null}><theme.LobbyArt /></Suspense>}
       {/* ═══════ TOP NAV BAR ═══════ */}
-      <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200/80 dark:border-gray-700 px-4 py-2 flex items-center justify-between relative z-30">
+      <header className="theme-header bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200/80 dark:border-gray-700 px-4 py-2 flex items-center justify-between relative z-30">
         {/* Logo */}
         <div className="flex items-center gap-2 flex-shrink-0">
-          <img src="/logo.png" alt="" className="w-8 h-8 rounded-lg flex-shrink-0" />
+          <img src={(isDarkMode && theme.darkLogo) || theme.logo || '/logo.png'} alt="" className="w-8 h-8 rounded-lg flex-shrink-0" />
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">ZERTZ</h1>
         </div>
 
@@ -448,7 +452,7 @@ export default function MainMenu() {
             </button>
 
             {activeDropdown === 'settings' && (
-              <div className="fixed left-3 right-3 top-16 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-2 z-50 lg:absolute lg:left-auto lg:right-0 lg:top-full lg:w-48">
+              <div className="fixed left-3 right-3 top-16 mt-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg py-2 z-50 lg:absolute lg:left-auto lg:right-0 lg:top-full lg:w-64 max-h-[calc(100dvh-5rem)] overflow-y-auto">
                 <div className="px-4 py-2 text-xs font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100 dark:border-gray-700 mb-1">
                   {t.language}
                 </div>
@@ -475,6 +479,7 @@ export default function MainMenu() {
                     {isDarkMode ? <Sun size={17} /> : <Moon size={17} />}
                   </button>
                 </div>
+                <ThemeSettings />
                 {'Notification' in window && (
                   <div className="px-4 py-2 border-t border-gray-100 dark:border-gray-700 mt-1 flex justify-between items-center">
                     <span className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -751,14 +756,14 @@ export default function MainMenu() {
           </div>
 
           {/* Footer */}
-          <div className="mt-3 text-xs text-gray-400 dark:text-gray-500 text-center leading-5">
+          <footer className="mt-3 text-xs text-gray-400 dark:text-gray-500 text-center leading-5">
             <div>
               <span>v{APP_VERSION} <span className="text-amber-500 dark:text-amber-400 font-medium">beta</span></span>
               <span className="mx-2">·</span>
               <span>{t.developedBy}</span>
             </div>
             <div>{t.zertzByKrisBurm}</div>
-          </div>
+          </footer>
         </section>
 
         {/* MOBILE: ZERTZ TV tab (desktop shows it in the left column instead) */}

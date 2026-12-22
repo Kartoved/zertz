@@ -42,6 +42,12 @@ const accentRed = {
   950: '#3B1A1F',
 };
 
+// Preserve Tailwind opacity modifiers (e.g. bg-indigo-500/20) for seasonal accents.
+const themedBlue = Object.fromEntries(Object.entries(accentBlue).map(([shade, hex]) => {
+  const rgb = hex.slice(1).match(/../g).map(value => parseInt(value, 16)).join(' ');
+  return [shade, `rgb(var(--accent-${shade}, ${rgb}) / <alpha-value>)`];
+}));
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -52,8 +58,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        blue: accentBlue,
-        indigo: accentBlue,
+        blue: themedBlue,
+        indigo: themedBlue,
         emerald: accentGreen,
         red: accentRed,
         light: {

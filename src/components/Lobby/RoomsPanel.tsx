@@ -27,6 +27,11 @@ function formatTimeControl(baseMs: number | null, incMs: number | null): string 
 function RoomMeta({ room, t }: { room: PendingRoom; t: any }) {
   return (
     <div className="flex items-center gap-2 flex-wrap">
+      {room.requiresPassword && (
+        <span title={t.roomPassword} className="inline-flex text-amber-700 dark:text-amber-400">
+          <LockKeyhole size={15} aria-label={t.roomPassword} />
+        </span>
+      )}
       <span className="text-xs px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-700 font-mono text-gray-600 dark:text-gray-300">{room.boardSize}</span>
       <span className="inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
         <TimeControlIcon id={timeControlIconId(room.timeControlBaseMs, room.timeControlIncrementMs)} />

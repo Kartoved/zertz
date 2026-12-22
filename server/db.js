@@ -142,6 +142,12 @@ async function ensureSchema() {
     END $$;
   `);
 
+  await pool.query(`
+    ALTER TABLE rooms
+      ADD COLUMN IF NOT EXISTS clock_running_since TIMESTAMP,
+      ADD COLUMN IF NOT EXISTS seat_password_hash TEXT
+  `);
+
   // Follows table (one-way subscriptions)
   await pool.query(`
     CREATE TABLE IF NOT EXISTS follows (

@@ -1,3 +1,4 @@
+import ReserveCounts from '../UI/ReserveCounts';
 import { useState, useMemo, useRef, useId, useEffect, useLayoutEffect, type WheelEvent, type MouseEvent as ReactMouseEvent } from 'react';
 import { useGameStore } from '../../store/gameStore';
 import { useUIStore } from '../../store/uiStore';
@@ -504,8 +505,8 @@ export default function HexBoard(props: HexBoardProps = {}) {
   const { preview, fitContainer } = props;
 
   return (
-    <div className={preview ? 'flex items-center justify-center w-full h-full' : fitContainer ? 'flex items-center justify-center w-full h-full min-h-0 py-2' : 'flex items-center justify-center p-2 sm:p-3 md:p-4 w-full'}>
-      <div className={`relative rounded-2xl bg-[radial-gradient(circle_at_center,_#8A9AAB_0%,_#5A6978_100%)] shadow-lg overflow-hidden ${preview ? 'w-full h-full p-0' : fitContainer ? 'w-full h-full min-h-0 p-3 sm:p-4' : 'w-full max-w-[1100px] p-3 sm:p-4'}`}>
+    <div className={preview ? 'flex flex-col items-center justify-center w-full h-full' : fitContainer ? 'flex items-center justify-center w-full h-full min-h-0 py-2' : 'flex items-center justify-center p-2 sm:p-3 md:p-4 w-full'}>
+      <div className={`theme-board relative rounded-2xl shadow-lg overflow-hidden ${preview ? 'w-full flex-1 min-h-0 p-0' : fitContainer ? 'w-full h-full min-h-0 p-3 sm:p-4' : 'w-full max-w-[1100px] p-3 sm:p-4'}`}>
         <svg
           ref={svgRef}
           // Camera zoom: change viewBox, keep geometry (spacing) intact
@@ -692,6 +693,7 @@ export default function HexBoard(props: HexBoardProps = {}) {
         )}
         </div>
       </div>
+      {preview && !props.editable && <ReserveCounts reserve={state.reserve} mini />}
     </div>
   );
 }

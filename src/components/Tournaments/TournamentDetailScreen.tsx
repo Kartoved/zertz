@@ -96,7 +96,7 @@ export default function TournamentDetailScreen() {
 
   if (!detail) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+      <div className="theme-page min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-indigo-500 border-t-transparent" />
       </div>
     );
@@ -148,7 +148,7 @@ export default function TournamentDetailScreen() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="theme-page min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="max-w-2xl mx-auto px-4 py-6">
         {/* Header */}
         <div className="flex items-center gap-3 mb-4">

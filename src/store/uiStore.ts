@@ -1,3 +1,4 @@
+import { themes } from '../themes/registry';
 import { create } from 'zustand';
 import { getPushPref, subscribeToPush, unsubscribeFromPush, initPushIfFirstVisit } from '../pushNotifications';
 import { detectLanguage } from '../utils/detectLanguage';
@@ -5,6 +6,9 @@ import { detectLanguage } from '../utils/detectLanguage';
 type Screen = 'menu' | 'game' | 'history' | 'rules' | 'settings';
 export type Language = 'ru' | 'en' | 'eo';
 
+const THEME_KEY = 'zertz_theme';
+const EFFECTS_KEY = 'zertz_theme_effects';
+const DARK_KEY = 'zertz_dark';
 const LANGUAGE_KEY = 'zertz_language';
 const COORDS_KEY = 'zertz_show_coords';
 
@@ -33,6 +37,10 @@ function getInitialShowCoordinates(): boolean {
 interface UIStore {
   screen: Screen;
   previousScreen: Screen;
+  themeChoice: string;
+  setThemeChoice: (choice: string) => void;
+  themeEffects: boolean;
+  toggleThemeEffects: () => void;
   isDarkMode: boolean;
   showMoveHistory: boolean;
   showCoordinates: boolean;
@@ -53,11 +61,24 @@ interface UIStore {
 
 const initialLanguage = getInitialLanguage();
 applyHtmlLang(initialLanguage);
+const savedTheme = ls?.getItem(THEME_KEY);
+const initialDark = ls?.getItem(DARK_KEY) === '1';
+if (typeof document !== 'undefined') document.documentElement.classList.toggle('dark', initialDark);
 
 export const useUIStore = create<UIStore>((set) => ({
   screen: 'menu',
   previousScreen: 'menu',
-  isDarkMode: false,
+  themeChoice: savedTheme && themes.some(t => t.id === savedTheme) ? savedTheme : 'auto',
+  setThemeChoice: (choice) => {
+    ls?.setItem(THEME_KEY, choice);
+    set({ themeChoice: choice });
+  },
+  themeEffects: ls?.getItem(EFFECTS_KEY) !== '0',
+  toggleThemeEffects: () => set(({ themeEffects }) => {
+    ls?.setItem(EFFECTS_KEY, themeEffects ? '0' : '1');
+    return { themeEffects: !themeEffects };
+  }),
+  isDarkMode: initialDark,
   showMoveHistory: false,
   showCoordinates: getInitialShowCoordinates(),
   language: initialLanguage,
@@ -70,11 +91,8 @@ export const useUIStore = create<UIStore>((set) => ({
   
   toggleDarkMode: () => set((state) => {
     const newMode = !state.isDarkMode;
-    if (newMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+    ls?.setItem(DARK_KEY, newMode ? '1' : '0');
+    document.documentElement.classList.toggle('dark', newMode);
     return { isDarkMode: newMode };
   }),
   
