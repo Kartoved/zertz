@@ -18,7 +18,7 @@ import { getWinType, createInitialState } from '../../game/GameEngine';
 import { stateToZip } from '../../game/zip';
 import { treeToZen } from '../../game/zen';
 import MoreGameActions from '../UI/MoreGameActions';
-import { GameNode } from '../../game/types';
+import PlanPanel from './PlanPanel';
 import { nodeDepth, mainLineNodeAtDepth } from '../../utils/gameTreeUtils';
 import PlayerProfileModal from '../Auth/PlayerProfileModal';
 import RulesContent from '../UI/RulesContent';
@@ -359,12 +359,10 @@ export function RoomScreen() {
   const analysisAnchor = isAnalyzing && analysisGameTree
     ? mainLineNodeAtDepth(analysisGameTree, nodeDepth(currentNode))
     : null;
-  const analysisPlanNodes = analysisAnchor ? analysisAnchor.children.filter(c => c.move) : [];
-
   // Snapshot every variation built in the analysis board into the pre-move tree
   // (the "build on the board, then arm" flow). Replaces whatever was armed.
   // When my own move leads the plan, confirm and play it live before arming.
-  const handleArmSubtree = async () => {
+  const handleArmSubtree = async (hasReplies: boolean) => {
     const res = await armAnalysisSubtree(false);
     if (res.ok) {
       if (res.droppedMyAlternatives) setPremoveDialog({ message: t.armDroppedAlternatives });
@@ -372,12 +370,12 @@ export function RoomScreen() {
     }
     if (res.reason === 'ownMoveFirst') {
       setPremoveDialog({
-        message: t.confirmPlayOwnMove.replace('{move}', res.firstMoveNotation || ''),
-        confirmLabel: t.playAndArm,
+        message: (hasReplies ? t.confirmPlayOwnMove : t.confirmSendMove).replace('{move}', res.firstMoveNotation || ''),
+        confirmLabel: hasReplies ? t.playAndArm : t.sendMove,
         onConfirm: async () => {
           const r2 = await armAnalysisSubtree(true);
           if (r2.ok && r2.droppedMyAlternatives) setPremoveDialog({ message: t.armDroppedAlternatives });
-          else if (!r2.ok && r2.reason === 'incompleteMove') setPremoveDialog({ message: t.armIncompleteMove });
+          else if (!r2.ok) setPremoveDialog({ message: r2.reason === 'incompleteMove' ? t.armIncompleteMove : t.planFailed });
         },
       });
       return;
@@ -386,7 +384,7 @@ export function RoomScreen() {
       setPremoveDialog({ message: t.armIncompleteMove });
       return;
     }
-    setPremoveDialog({ message: t.armNothingToArm });
+    setPremoveDialog({ message: res.reason === 'error' ? t.planFailed : t.armNothingToArm });
   };
   const effectiveSelectRing = isAnalyzing ? analysisSelectRing : selectRing;
   const effectiveHandlePlacement = isAnalyzing ? analysisHandlePlacement : handlePlacement;
@@ -404,86 +402,23 @@ export function RoomScreen() {
     }
   }, [planTabAvailable]);
 
-  // Recursively renders the analysis variation tree: navigable (click = jump to
-  // that position), current node highlighted, each branch removable. This is the
-  // single place branches live — the top strip stays a clean linear line.
-  const renderAnalysisNodes = (nodes: GameNode[], depth: number): JSX.Element[] =>
-    nodes
-      .filter(n => n.move)
-      .map(n => {
-        const isOpponent = n.player !== myPlayerStr;
-        const isCurrent = n.id === analysisCurrentNode?.id;
-        return (
-          <div key={n.id}>
-            <div className="flex items-center gap-1" style={{ paddingLeft: depth * 12 }}>
-              <span
-                onClick={() => analysisNavigateToNode(n)}
-                className={`flex-1 min-w-0 font-mono text-[11px] leading-snug cursor-pointer rounded px-1 ${
-                  isCurrent
-                    ? 'bg-blue-500 text-white'
-                    : isOpponent
-                    ? 'text-gray-500 dark:text-gray-400 italic hover:bg-gray-200 dark:hover:bg-gray-700'
-                    : 'text-blue-700 dark:text-blue-300 font-semibold hover:bg-gray-200 dark:hover:bg-gray-700'
-                }`}
-              >
-                {isOpponent ? '⟵ ' : '⟶ '}{n.notation}
-              </span>
-              <button
-                type="button"
-                onClick={() => deleteAnalysisBranch(n.id)}
-                title={t.deleteVariant}
-                className="flex-shrink-0 text-red-500 hover:text-red-600 px-1"
-              >
-                <X size={18} />
-              </button>
-            </div>
-            {n.children.length > 0 && renderAnalysisNodes(n.children, depth + 1)}
-          </div>
-        );
-      });
-
-  const preMovesPanelContent = (
-    <div className="h-full overflow-y-auto p-3">
-      <button
-        type="button"
-        onClick={handleArmSubtree}
-        className="w-full px-3 py-2 rounded bg-green-500 hover:bg-green-600 text-white font-bold text-sm flex items-center justify-center gap-1.5"
-      >
-        <Zap size={15} className="inline mr-1.5" />{t.armFromAnalysis}
-      </button>
-      <div className="mt-1.5 text-[10px] text-gray-500 dark:text-gray-400 leading-snug">
-        {t.armFromAnalysisHint}
-      </div>
-
-      <div className="mt-3">
-        {analysisPlanNodes.length === 0 ? (
-          <div className="text-xs text-gray-500 dark:text-gray-400 italic">{t.planBuildHint}</div>
-        ) : (
-          <div className="space-y-0.5">{renderAnalysisNodes(analysisPlanNodes, 0)}</div>
-        )}
-      </div>
-
-      {premoves && premoves.children.length > 0 && (
-        <div className="mt-3 flex items-center justify-between border-t border-gray-200 dark:border-gray-700 pt-2">
-          <span className="text-[11px] text-green-600 dark:text-green-400 font-medium">
-            <Zap size={15} className="inline mr-1.5" />{t.premoveArmedCount.replace('{n}', String(premoves.children.length))}
-          </span>
-          <button
-            type="button"
-            onClick={() => clearPremoves()}
-            className="text-[10px] text-red-500 hover:text-red-600"
-          >
-            {t.clearAllVariants}
-          </button>
-        </div>
-      )}
-
-      <div className="mt-3 text-[10px] text-gray-500 dark:text-gray-400 leading-snug">
-        <div>⟵ — {t.opponentTurn.toLowerCase()}</div>
-        <div>⟶ — {t.yourTurn.toLowerCase()}</div>
-        <div className="mt-1">{t.premovesHint}</div>
-      </div>
-    </div>
+  const preMovesPanelContent = planTabAvailable && analysisAnchor && (
+    <PlanPanel
+      anchor={analysisAnchor}
+      owner={myPlayerStr}
+      ownTurn={state.currentPlayer === myPlayerStr}
+      current={activeNode}
+      incomplete={boardState.phase === 'ringRemoval'}
+      armed={premoves?.children.length ?? 0}
+      onNavigate={node => {
+        analysisNavigateToNode(node);
+        setMobileTab('game');
+      }}
+      onBoard={() => setMobileTab('game')}
+      onDelete={deleteAnalysisBranch}
+      onClear={clearPremoves}
+      onArm={handleArmSubtree}
+    />
   );
 
   const validRemovableRings = boardState.phase === 'ringRemoval'
