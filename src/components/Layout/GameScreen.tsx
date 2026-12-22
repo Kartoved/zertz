@@ -1,3 +1,5 @@
+import MatchLayout from '../UI/MatchLayout';
+import PlayerBar from '../UI/PlayerBar';
 import MoreGameActions from '../UI/MoreGameActions';
 import { createInitialState } from '../../game/GameEngine';
 import { stateToZip } from '../../game/zip';
@@ -8,7 +10,6 @@ import { findDeepestMainLine } from '../../utils/gameTreeUtils';
 import { useMemo, useState } from 'react';
 import HexBoard from '../Board/HexBoard';
 import MarbleSelector from '../UI/MarbleSelector';
-import GameStats from '../UI/GameStats';
 import ControlPanel from '../UI/ControlPanel';
 import MoveHistory from '../UI/MoveHistory';
 import MoveNavButtons from '../UI/MoveNavButtons';
@@ -21,43 +22,10 @@ import { useUIStore } from '../../store/uiStore';
 import { useAuthStore } from '../../store/authStore';
 import { getWinType } from '../../game/GameEngine';
 import { getWinTypeLabel, useI18n } from '../../i18n';
-import { MarbleIcon } from '../Board/marbleStyle';
 import GameResultBar from '../UI/GameResultBar';
-import { ArrowLeft, BookOpen, Bot, Menu, Moon, MoreHorizontal, Pause, Play, Sun, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Menu, Moon, Pause, Play, Sun, X } from 'lucide-react';
 
 const noop = () => {};
-
-interface LocalPlayerStripProps {
-  slot: 'player1' | 'player2';
-  isActive: boolean;
-  captures: { white: number; gray: number; black: number };
-  name: string;
-  showActionsMenu: boolean;
-  onOpenActions?: () => void;
-}
-function LocalPlayerStrip({ isActive, captures, name, showActionsMenu, onOpenActions }: LocalPlayerStripProps) {
-  return (
-    <div className={`lg:hidden flex items-center gap-2 px-3 py-1.5 ${
-      isActive ? 'bg-indigo-50 dark:bg-indigo-900/40 ring-1 ring-indigo-400' : 'bg-white dark:bg-gray-800'
-    } border-b border-gray-200 dark:border-gray-700`}>
-      <div className="flex gap-1 text-xs font-medium text-gray-800 dark:text-gray-200 flex-shrink-0">
-        <span className="inline-flex items-center gap-0.5"><MarbleIcon color="white" size={14} />{captures.white}</span>
-        <span className="inline-flex items-center gap-0.5"><MarbleIcon color="gray" size={14} />{captures.gray}</span>
-        <span className="inline-flex items-center gap-0.5"><MarbleIcon color="black" size={14} />{captures.black}</span>
-      </div>
-      <div className="flex-1 min-w-0 font-semibold text-sm text-gray-800 dark:text-gray-200 truncate">{name}</div>
-      {showActionsMenu && onOpenActions && (
-        <button
-          type="button"
-          onClick={onOpenActions}
-          className="flex-shrink-0 px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300"
-        >
-          <MoreHorizontal size={19} />
-        </button>
-      )}
-    </div>
-  );
-}
 
 export default function GameScreen() {
   const { t } = useI18n();
@@ -86,6 +54,15 @@ export default function GameScreen() {
     [subStep?.step, currentNode],
   );
   // Whose turn it is: a person's, or a bot's (then the board does not take clicks).
+  const bottom = bots.player1 && !bots.player2 ? 'player2' : 'player1';
+  const renderPlayer = (slot: 'player1' | 'player2') => (
+    <PlayerBar name={playerNames[slot]} captures={state.captures[slot]} bot={!!bots[slot]}
+      active={state.currentPlayer === slot && !state.winner}
+      onRename={name => useGameStore.getState().setPlayerNames(
+        slot === 'player1' ? name : playerNames.player1,
+        slot === 'player2' ? name : playerNames.player2,
+      )} />
+  );
   const isBotTurn = !!bots[state.currentPlayer];
   const botVsBot = !!bots.player1 && !!bots.player2;
   // Jump-by-jump capture input; anything else goes to the store's selection logic.
@@ -171,7 +148,7 @@ export default function GameScreen() {
   return (
     <div className="theme-page theme-game h-[100dvh] bg-gray-100 dark:bg-gray-900 flex flex-col overflow-hidden">
       {/* Header */}
-      <header className="theme-header relative z-50 shrink-0 bg-white dark:bg-gray-800 shadow-sm p-3 md:p-4">
+      <header className="theme-header relative z-50 shrink-0 bg-white dark:bg-gray-800 shadow-sm px-3 py-2 md:px-4">
         <div className="max-w-7xl mx-auto grid grid-cols-[minmax(0,1fr)_auto_auto] lg:grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-2">
           <div className="flex items-center gap-2 md:gap-4">
             <button
@@ -194,10 +171,9 @@ export default function GameScreen() {
             </h1>
           </div>
 
-          <div className="hidden md:block min-w-0 order-last col-span-3 lg:order-none lg:col-span-1">
-            <MoveHistory />
+          <div className="hidden lg:flex gap-2 items-center text-sm text-gray-500 dark:text-gray-400">
+            <span>{t.boardLabel} · {state.boardSize}</span>
           </div>
-          
           <div className="hidden md:flex col-start-2 lg:col-start-3 items-center gap-2">
             <button
               onClick={() => setShowRulesModal(true)}
@@ -217,11 +193,6 @@ export default function GameScreen() {
           {secondaryActions}
         </div>
       </header>
-
-      {/* Mobile move history strip — mirrors the desktop header version. */}
-      <div className="md:hidden shrink-0 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-2 py-1 overflow-x-auto">
-        <MoveHistory />
-      </div>
 
       {showMobileMenu && (
         <div className="md:hidden px-3 pb-3 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
@@ -263,33 +234,13 @@ export default function GameScreen() {
         </div>
       )}
       
-      {/* Main content */}
-      <main className="flex-1 min-h-0 flex flex-col lg:flex-row gap-3 md:gap-4 p-2 md:p-4 max-w-7xl mx-auto w-full pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:pb-4 overflow-y-auto lg:overflow-hidden">
-        {/* Left panel - Stats and Controls (desktop only) */}
-        <div className={`hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col gap-2 lg:gap-4 min-w-0 lg:overflow-y-auto p-1 ${isGameOver ? 'hidden lg:flex' : ''}`}>
-          <GameStats compact={false} />
-          <MarbleSelector readOnly={botVsBot || botStuck || isBotTurn} />
-
-          {!isGameOver && (
-            <div className="p-3 bg-white dark:bg-gray-800 rounded-lg shadow-sm">
-              {botVsBot || botStuck ? (
-                botWatchControls
-              ) : isBotTurn ? (
-                <div className="flex items-center gap-2 py-2 text-sm text-indigo-600 dark:text-indigo-400 font-medium animate-pulse">
-                  <Bot size={18} strokeWidth={1.8} />
-                  {t.botThinking}
-                </div>
-              ) : null}
-              <div className="mt-3">
-                <ControlPanel onSurrender={() => setShowSurrenderConfirm(true)} hideResign={botVsBot} />
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Board container — mobile: framed by compact strips; desktop: just the board */}
-        <div className="flex-1 min-w-0 lg:min-h-0 flex flex-col [&>*]:shrink-0">
-          {/* Game result (replaces the old blocking winner popup) */}
+      <MatchLayout
+        top={renderPlayer(bottom === 'player1' ? 'player2' : 'player1')}
+        bottom={renderPlayer(bottom)}
+        reserve={<MarbleSelector panel compact readOnly={botVsBot || botStuck || isBotTurn || !!subStep} />}
+        history={<MoveHistory />}
+        navigation={<MoveNavButtons root={gameTree} current={currentNode} navigate={navigateToNode} />}
+        status={<>
           {isGameOver && (
             <GameResultBar
               cancelled={isCancelled}
@@ -324,16 +275,12 @@ export default function GameScreen() {
               else navigateWhole(historyEnd, navigateToNode);
             }}
           />
-          {/* Player 1 strip (mobile) */}
-          <LocalPlayerStrip
-            slot="player1"
-            isActive={state.currentPlayer === 'player1' && !state.winner}
-            captures={state.captures.player1}
-            name={playerNames.player1}
-            showActionsMenu={false}
-          />
-          <div className="relative flex-1 min-h-[min(85vw,300px)] lg:min-h-0">
-            <div className="absolute inset-0">
+        </>}
+        actions={!isGameOver && <>
+          {(botVsBot || botStuck) && botWatchControls}
+          <ControlPanel onSurrender={() => setShowSurrenderConfirm(true)} hideResign={botVsBot} />
+        </>}
+      >
               <HexBoard
                 fitContainer
                 state={subStepBase ?? undefined}
@@ -346,39 +293,7 @@ export default function GameScreen() {
                 capturePath={subStep && subStepBase ? subStep.jumps.slice(0, subStep.step) : captureSteps.path}
                 validRemovableRings={subStepBase ? [] : undefined}
               />
-            </div>
-          </div>
-          {/* Player 2 strip (mobile) */}
-          <LocalPlayerStrip
-            slot="player2"
-            isActive={state.currentPlayer === 'player2' && !state.winner}
-            captures={state.captures.player2}
-            name={playerNames.player2}
-            showActionsMenu={false}
-          />
-          <div className="lg:hidden p-2 bg-white dark:bg-gray-800">
-            <MarbleSelector compact readOnly={botVsBot || botStuck || isBotTurn} />
-          </div>
-          {!isGameOver && (botVsBot || botStuck || (isBotTurn && state.phase === 'placement')) && (
-            <div className="lg:hidden p-2 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
-              {botVsBot || botStuck ? (
-                botWatchControls
-              ) : isBotTurn ? (
-                <div className="flex items-center justify-center gap-2 py-2 text-sm text-indigo-600 dark:text-indigo-400 font-medium animate-pulse">
-                  <Bot size={18} strokeWidth={1.8} />
-                  {t.botThinking}
-                </div>
-              ) : null}
-            </div>
-          )}
-          {!isGameOver && <div className="lg:hidden p-2 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
-            <ControlPanel onSurrender={() => setShowSurrenderConfirm(true)} hideResign={botVsBot} />
-          </div>}
-          {/* Move navigation (mobile) */}
-          <MoveNavButtons root={gameTree} current={currentNode} navigate={navigateToNode} />
-        </div>
-
-      </main>
+      </MatchLayout>
 
       {showRematchDialog && (
         <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">

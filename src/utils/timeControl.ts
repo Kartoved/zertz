@@ -39,3 +39,19 @@ export function formatTimeControl(
   if (!cat) return t.noTimeControl;
   return `${t[cat]} ${formatTimeControlShort(baseMs, incrementMs)}`;
 }
+
+/** Keep long correspondence clocks legible, with tenths only in the last ten seconds. */
+export function formatMatchClock(t: Dict, ms: number, correspondence: boolean): string {
+  const remaining = Math.max(0, ms);
+  const seconds = Math.floor(remaining / 1000);
+  const minutes = Math.floor(seconds / 60) % 60;
+  const hours = Math.floor(seconds / 3600);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  if (hours >= 24) {
+    return `${Math.floor(hours / 24)} ${t.clockDays}` + (hours % 24 ? ` ${hours % 24} ${t.clockHours}` : '');
+  }
+  if (hours && correspondence) return `${hours} ${t.clockHours} ${minutes} ${t.clockMinutes}`;
+  const time = `${pad(minutes)}:${pad(seconds % 60)}`;
+  if (hours) return `${hours}:${time}`;
+  return remaining < 10000 ? `${time}.${Math.floor(remaining / 100) % 10}` : time;
+}

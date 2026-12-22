@@ -54,7 +54,7 @@ function lineThroughNode(current: GameNode): GameNode[] {
 }
 
 
-export default function OnlineMoveHistory() {
+export default function OnlineMoveHistory({ locked = false }: { locked?: boolean }) {
   const { t } = useI18n();
   const {
     state,
@@ -87,6 +87,8 @@ export default function OnlineMoveHistory() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (locked) return;
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable]')) return;
       if (e.key === 'ArrowLeft') {
         navigatePrev();
       } else if (e.key === 'ArrowRight') {
@@ -96,7 +98,7 @@ export default function OnlineMoveHistory() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigatePrev, navigateNext]);
+  }, [navigatePrev, navigateNext, locked]);
 
   const activeRef = useRef<HTMLSpanElement>(null);
   const didInitialScrollRef = useRef(false);
@@ -119,7 +121,8 @@ export default function OnlineMoveHistory() {
 
   return (
     <div
-      className="flex gap-1 overflow-x-auto whitespace-nowrap text-xs md:text-sm font-mono text-gray-800 dark:text-gray-200 [&::-webkit-scrollbar]:hidden"
+      ref={element => { if (element) element.inert = locked; }}
+      className="match-moves flex gap-1 overflow-x-auto whitespace-nowrap text-xs md:text-sm font-mono text-gray-800 dark:text-gray-200 [&::-webkit-scrollbar]:hidden"
       style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' } as React.CSSProperties}
     >
       <span

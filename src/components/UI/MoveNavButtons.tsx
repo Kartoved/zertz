@@ -20,12 +20,11 @@ const ICONS = {
 // ⏮ ◀ ▶ ⏭ under the board for touch screens, which have no ←/→ keys.
 // ◀/▶ step exactly like the arrow keys (jump by jump through a multi-jump
 // capture, see captureStepView); ⏭ goes to the end of the line through the
-// viewed move. Hidden until the game has a move.
+// viewed move. On phones this stays hidden until the game has a move.
 export default function MoveNavButtons({ root, current, navigate }: MoveNavButtonsProps) {
   const { t } = useI18n();
   const step = useStepFor(current);
 
-  if (root.children.length === 0) return null;
 
   const atStart = !current.parent;
   const atEnd = step == null && current.children.length === 0;
@@ -37,7 +36,7 @@ export default function MoveNavButtons({ root, current, navigate }: MoveNavButto
   ];
 
   return (
-    <div className="lg:hidden flex gap-1.5 px-2 py-1.5 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+    <div className={`${root.children.length ? 'flex' : 'hidden lg:flex'} gap-1.5 px-2 py-1.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl`}>
       {buttons.map(b => (
         <button
           key={b.icon}

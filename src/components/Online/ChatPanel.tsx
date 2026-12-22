@@ -6,9 +6,10 @@ import { Eye, SendHorizontal } from 'lucide-react';
 
 interface ChatPanelProps {
   inputBottomOffset?: number;
+  visible?: boolean;
 }
 
-export function ChatPanel({ inputBottomOffset = 0 }: ChatPanelProps) {
+export function ChatPanel({ inputBottomOffset = 0, visible = true }: ChatPanelProps) {
   const { t, locale } = useI18n();
   // Select only the individual fields this component needs — deliberately NOT the
   // whole store via `useRoomStore()`. The store holds GameNode trees (gameTree /
@@ -35,6 +36,7 @@ export function ChatPanel({ inputBottomOffset = 0 }: ChatPanelProps) {
   };
 
   useEffect(() => {
+    if (!visible) return;
     // Pin to the bottom on mount and on new messages. Run twice — once now,
     // once on next animation frame — so layout-not-ready cases (initial render
     // before fonts/avatars settle) still land at the bottom.
@@ -45,7 +47,7 @@ export function ChatPanel({ inputBottomOffset = 0 }: ChatPanelProps) {
     scroll();
     const raf = requestAnimationFrame(scroll);
     return () => cancelAnimationFrame(raf);
-  }, [messages]);
+  }, [messages, visible]);
 
   const handleSend = () => {
     if (text.trim()) {
@@ -95,6 +97,7 @@ export function ChatPanel({ inputBottomOffset = 0 }: ChatPanelProps) {
     // Read the (circular) trees on demand so they never enter this component's
     // hook dependency memory — see the note on the useRoomStore destructure.
     const s = useRoomStore.getState();
+    if (s.pendingMove) return;
     const activeTree = s.isAnalyzing && s.analysisGameTree ? s.analysisGameTree : s.gameTree;
     const activeNavigate = s.isAnalyzing ? s.analysisNavigateToNode : s.navigateToNode;
     const node = findNodeByMoveNumber(activeTree, target);
@@ -103,7 +106,7 @@ export function ChatPanel({ inputBottomOffset = 0 }: ChatPanelProps) {
 
   return (
     <div className="flex flex-col h-full bg-white dark:bg-gray-800 rounded-lg shadow-md">
-      <div className="p-3 border-b border-gray-200 dark:border-gray-700">
+      <div className="lg:hidden p-3 border-b border-gray-200 dark:border-gray-700">
         <h3 className="font-semibold text-gray-800 dark:text-gray-200">{t.chat}</h3>
       </div>
 

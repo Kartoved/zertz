@@ -30,3 +30,15 @@ it('keeps empty reserve counts separate from selectable captures', () => {
   expect(html).toContain(en.marbleFromCaptures);
   expect(html).toContain(`aria-label="${en.marbleWhite}: 2"`);
 });
+
+it('keeps all three counts in the match panel without duplicating the board prompt', () => {
+  const state = createInitialState();
+  for (const readOnly of [true, false]) {
+    const html = renderToStaticMarkup(createElement(MarbleSelector, { state, compact: true, panel: true, readOnly }));
+    expect(html).not.toContain(en.chooseMarble);
+    expect(html).toContain(en.marbleWhite + ': </span>6');
+    expect(html).toContain(en.marbleGray + ': </span>8');
+    expect(html).toContain(en.marbleBlack + ': </span>10');
+    expect(html.includes('<button')).toBe(!readOnly);
+  }
+});

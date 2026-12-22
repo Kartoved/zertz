@@ -9,6 +9,7 @@ import { Check } from 'lucide-react';
 interface MarbleSelectorProps {
   /** The mobile board already displays the current action above it. */
   compact?: boolean;
+  panel?: boolean;
   state?: GameState;
   readOnly?: boolean;
   selectedColor?: MarbleColor | null;
@@ -21,18 +22,19 @@ export default function MarbleSelector(props: MarbleSelectorProps) {
 
   const state = props.state ?? gameStore.state;
   const { reserve, phase, currentPlayer } = state;
-  if (props.readOnly || state.winner || phase !== 'placement') {
+  const readOnly = props.readOnly || !!state.winner || phase !== 'placement';
+  if (!props.panel && readOnly) {
     return <ReserveCounts reserve={reserve} />;
   }
 
   const selectedMarbleColor = props.selectedColor !== undefined ? props.selectedColor : gameStore.selectedMarbleColor;
   const selectMarbleColor = props.onSelect || gameStore.selectMarbleColor;
   const captures = state.captures[currentPlayer];
-  const mustCapture = hasAvailableCaptures(state);
-
+  const mustCapture = !readOnly && hasAvailableCaptures(state);
 
   const reserveTotal = reserve.white + reserve.gray + reserve.black;
-  const sourceCounts = reserveTotal > 0 ? reserve : captures;
+  const fromCaptures = reserveTotal === 0 && !readOnly && !mustCapture;
+  const sourceCounts = fromCaptures ? captures : reserve;
 
   const labels = { white: t.marbleWhite, gray: t.marbleGray, black: t.marbleBlack };
 
@@ -44,33 +46,46 @@ export default function MarbleSelector(props: MarbleSelectorProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      {reserveTotal === 0 && <ReserveCounts reserve={reserve} />}
-      {(!props.compact || mustCapture || reserveTotal === 0) && (
+      {fromCaptures && <ReserveCounts reserve={reserve} />}
+      {(!props.compact || (!props.panel && mustCapture) || fromCaptures) && (
         <div className="text-sm font-medium text-gray-600 dark:text-gray-400">
           {mustCapture ? t.mandatoryCapture : reserveTotal === 0 ? t.marbleFromCaptures : t.chooseMarble}
         </div>
       )}
       <div className="flex gap-2 justify-between">
-        {marbles.map(({ color, count }) => (
-          <button
-            key={color}
-            type="button"
-            aria-label={`${labels[color]}: ${count}`}
-            aria-pressed={selectedMarbleColor === color}
-            onClick={() => !mustCapture && count > 0 && selectMarbleColor(color)}
-            disabled={mustCapture || count === 0}
-            className={`
-              relative flex flex-col flex-1 min-w-0 min-h-14 items-center justify-center gap-1 p-2 rounded-xl transition-colors touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
-              ${selectedMarbleColor === color 
-                ? 'bg-blue-100 dark:bg-blue-900 ring-2 ring-blue-500' 
-                : 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700'}
-              ${(mustCapture || count === 0) ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
-            `}
-          >
-            <span className="flex items-center gap-2"><MarbleIcon color={color} size={32} /><span className="text-base font-bold text-gray-800 dark:text-gray-100">{count}</span></span>
-            {selectedMarbleColor === color && <Check aria-hidden="true" size={15} className="absolute top-1 right-1 text-blue-700 dark:text-blue-200" />}
-          </button>
-        ))}
+        {marbles.map(({ color, count }) => {
+          const content = (
+            <span className={`flex items-center gap-2 ${props.panel ? 'lg:flex-col lg:gap-1' : ''}`}>
+              <MarbleIcon color={color} size={props.panel ? 36 : 32} />
+              <span key={count} className="text-base font-bold tabular-nums text-gray-800 dark:text-gray-100">
+                <span className="sr-only">{labels[color]}: </span>{count}
+              </span>
+            </span>
+          );
+          if (readOnly || mustCapture) return (
+            <div key={color} className="flex flex-1 min-w-0 min-h-14 items-center justify-center p-2 rounded-xl bg-gray-50 dark:bg-gray-900/50">{content}</div>
+          );
+          return (
+            <button
+              key={color}
+              type="button"
+              aria-label={`${labels[color]}: ${count}`}
+              aria-pressed={selectedMarbleColor === color}
+              onClick={() => selectMarbleColor(color)}
+              disabled={count === 0}
+              className={`
+                relative flex flex-col flex-1 min-w-0 min-h-14 items-center justify-center gap-1 p-2 rounded-xl transition-colors touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500
+                ${selectedMarbleColor === color
+                  ? 'bg-blue-100 dark:bg-blue-900 ring-2 ring-blue-500'
+                  : 'bg-gray-100 dark:bg-gray-900/60 hover:bg-gray-200 dark:hover:bg-gray-700'}
+                ${count === 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+              `}
+            >
+              {content}
+              {selectedMarbleColor === color && <Check aria-hidden="true" size={15} className="absolute top-1 right-1 text-blue-700 dark:text-blue-200" />}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
