@@ -563,7 +563,7 @@ export function RoomScreen() {
         </button>
       )}
       {liveActions && <button type="button" onClick={() => setShowSurrenderConfirm(true)}
-        title={t.surrender} aria-label={t.surrender} className="text-red-600 dark:text-red-400">
+        title={t.surrender} aria-label={t.surrender} className="match-surrender text-red-600 dark:text-red-400">
         <Flag size={17} /><span className="lg:hidden">{t.surrender}</span>
       </button>}
     </div>
@@ -840,7 +840,8 @@ export function RoomScreen() {
           {pendingMove && !isAnalyzing && (
           <div className="match-confirm flex flex-wrap justify-center items-center gap-2 bg-white dark:bg-gray-800 border border-emerald-500 rounded-xl p-2 animate-[fadeInScale_150ms_ease-out]">
             <span className="text-base lg:text-lg font-semibold text-gray-900 dark:text-gray-50 text-center">
-              {t.confirmSendMove.replace('{move}', pendingMove.notation)}
+              <span className="lg:hidden">{pendingMove.notation}</span>
+              <span className="hidden lg:inline">{t.confirmSendMove.replace('{move}', pendingMove.notation)}</span>
             </span>
             <div className="flex items-center gap-3">
               <button

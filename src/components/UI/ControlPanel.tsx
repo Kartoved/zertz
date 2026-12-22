@@ -40,7 +40,7 @@ export default function ControlPanel({ onSurrender, hideResign = false }: Contro
       {!hideResign && (
         <button
           onClick={handleSurrender}
-          className="min-h-11 min-w-0 px-2 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/40 rounded-lg transition-colors"
+          className="match-surrender min-h-11 min-w-0 px-2 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/40 rounded-lg transition-colors"
         >
           <span className="inline-flex items-center justify-center gap-1.5">
             <Flag size={16} strokeWidth={1.8} />
