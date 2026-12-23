@@ -19,6 +19,7 @@ interface WhatsNewModalProps {
 interface ChangelogEntry {
   version: string;
   date: string;
+  credit?: Record<'ru' | 'en' | 'eo', string>;
   changes: { ru: string[]; en: string[]; eo: string[] };
 }
 
@@ -26,6 +27,11 @@ const CHANGELOG: ChangelogEntry[] = [
   {
     version: '0.22.0',
     date: '2026-12-23',
+    credit: {
+      ru: 'Текст подготовил Codex от OpenAI.',
+      en: 'Written by OpenAI Codex.',
+      eo: 'La tekston verkis Codex de OpenAI.',
+    },
     changes: {
       ru: [
         'С наступающим 2027 годом! В лобби уже зима. Оформление и анимации можно менять в настройках.',
@@ -814,6 +820,9 @@ export default function WhatsNewModal({ onClose }: WhatsNewModalProps) {
                   </li>
                 ))}
               </ul>
+              {entry.credit && (
+                <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">{entry.credit[language]}</p>
+              )}
             </div>
           ))}
         </div>
