@@ -94,3 +94,7 @@ Per-arena chat; monthly recurrence; emergency-stop of a running tournament; dura
 rating restriction (explicitly declined); per-game POINTS in the standings markers (needs streak
 replay); aggregating games across a recurring series; faithful berserk increment-removal
 (needs per-player increment columns).
+
+## Награды профиля в 0.22.0
+
+Участие и берсерк учитываются по завершённым рейтинговым комнатам. Для медалей за места нужны завершённая рейтинговая арена с определённым победителем и минимум шесть участников, сыгравших хотя бы одну партию. Правила и запросы описаны в [документации коллекции](ACHIEVEMENTS.md).

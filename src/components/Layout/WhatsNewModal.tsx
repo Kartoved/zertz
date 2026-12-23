@@ -24,6 +24,36 @@ interface ChangelogEntry {
 
 const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.22.0',
+    date: '2026-12-23',
+    changes: {
+      ru: [
+        'С наступающим 2027 годом! В лобби уже зима. Оформление и анимации можно менять в настройках.',
+        'В профиле появились 42 достижения и 20 титулов. Можно закрепить три любимые медали.',
+        'Попробуйте сильного бота на любом из трёх полей.',
+        'Создайте комнату с паролем или расставьте позицию прямо в настройках вызова.',
+        'На телефоне стало больше места для доски. Резерв виден и зрителям, и в анализе.',
+        'В асинхронных партиях обновили план автоответов. В архиве добавили поиск и фильтры.',
+      ],
+      en: [
+        'Happy 2027! Winter has arrived in the lobby. Choose your theme and effects in Settings.',
+        'Explore 42 achievements and 20 titles in your profile. Pin up to three favorite medals.',
+        'Try the Strong bot on any of the three boards.',
+        'Protect a seat with a password or set up a position right in the challenge window.',
+        'More board space on phones. The reserve stays visible for spectators and in analysis.',
+        'Review automatic replies in correspondence games and search the archive with new filters.',
+      ],
+      eo: [
+        'Feliĉan novjaron 2027! Vintro alvenis en la vestiblon. Elektu la etoson kaj la efektojn en la agordoj.',
+        'En via profilo atendas 42 atingoj kaj 20 titoloj. Elektu ĝis tri plej ŝatatajn medalojn.',
+        'Provu la fortan roboton sur ĉiuj tri tabulgrandecoj.',
+        'Rezervu lokon per pasvorto aŭ aranĝu pozicion rekte en la defio.',
+        'Sur telefono estas pli da spaco por la tabulo. La rezervo videblas ankaŭ al spektantoj kaj dum analizo.',
+        'Ni renovigis la planon de aŭtomataj respondoj en korespondaj partioj kaj aldonis filtrilojn al la arkivo.',
+      ],
+    },
+  },
+  {
     version: '0.21.0',
     date: '2026-10-11',
     changes: {

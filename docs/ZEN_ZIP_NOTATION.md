@@ -243,3 +243,7 @@ Structurally like PGN: **tag pairs + movetext**.
   JS ESM, like `shared/explorer/`) so the server can use them too: server-side
   validation of imported games, and possibly ZIP/ZEN as human-readable keys
   alongside the explorer hash.
+
+## Редактор в вызове с версии 0.22.0
+
+Импорт ZIP и редактор передают стартовую позицию через одну функцию `applyPosition` в `OnlineChallengeModal`. Редактор работает с копией, не создаёт студию и не требует ручной сериализации. При отмене прежняя позиция сохраняется. Для комнат с `setup_json` достижения отключены.

@@ -3,3 +3,8 @@ node_modules
 .git
 *.zip
 release*
+certs
+compose.migration.yml
+server/server.pre-trustproxy-*.js
+.agent
+.claude
