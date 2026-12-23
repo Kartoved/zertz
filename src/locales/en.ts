@@ -542,6 +542,8 @@ export const en = {
   editorTurn: 'To move',
   editorReserve: 'Reserve',
   editorCaptures: 'Captured',
+  editorApply: 'Apply',
+  editorRemove: 'Remove position',
   editorCreate: 'Create study',
   studyClone: 'Copy to me',
   studyMakePublic: 'Publish',

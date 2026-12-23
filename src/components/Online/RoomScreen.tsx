@@ -870,7 +870,6 @@ export function RoomScreen() {
                 validRemovableRings={subStepBase ? [] : validRemovableRings}
                 drawable
                 lastMove={activeNode?.move}
-                fadeLastMoveTrace={activeNode.children.length === 0}
               />
       </MatchLayout>
 

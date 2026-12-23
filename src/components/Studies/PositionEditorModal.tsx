@@ -8,24 +8,33 @@ import { Circle, Eraser, X } from 'lucide-react';
 
 type Brush = MarbleColor | 'erase' | 'ring';
 
-interface PositionEditorModalProps {
-  onClose: () => void;
+type PositionEditorModalProps = { onClose: () => void } & ({
+  onApply: (state: GameState) => void;
+  initialState: GameState | null;
+  boardSize: GameState['boardSize'];
+} | {
   onCreate: (title: string, state: GameState) => Promise<void> | void;
   initialTitle?: string;
-}
+});
 
 // Etap D — arbitrary position editor. The board + captures always conserve the
 // marble supply (6 white / 8 gray / 10 black): placing a marble or crediting a
 // capture draws from a shared reserve, so the invariant holds by construction.
 // Validation is balance + structure only (marbles only on present rings) — no
 // ZERTZ legality check, so reconstructed / broken positions can be entered.
-export default function PositionEditorModal({ onClose, onCreate, initialTitle = '' }: PositionEditorModalProps) {
+export default function PositionEditorModal(props: PositionEditorModalProps) {
+  const { onClose } = props;
+  const forChallenge = 'onApply' in props;
   const { t } = useI18n();
-  const [state, setState] = useState<GameState>(() => createInitialState(37));
+  const [state, setState] = useState<GameState>(() => {
+    if (!forChallenge) return createInitialState(37);
+    return props.initialState ? cloneState(props.initialState) : createInitialState(props.boardSize);
+  });
   const [brush, setBrush] = useState<Brush>('white');
-  const [title, setTitle] = useState(initialTitle);
+  const [title, setTitle] = useState(forChallenge ? '' : props.initialTitle ?? '');
   const [busy, setBusy] = useState(false);
 
+  const canSubmit = !busy && (forChallenge || !!title.trim());
   const setBoardSize = (size: 37 | 48 | 61) => setState(createInitialState(size));
 
   const handleRingClick = (ringId: string) => {
@@ -86,7 +95,7 @@ export default function PositionEditorModal({ onClose, onCreate, initialTitle = 
   };
 
   const handleCreate = async () => {
-    if (!title.trim() || busy) return;
+    if (!canSubmit) return;
     setBusy(true);
     try {
       const final = cloneState(state);
@@ -94,7 +103,8 @@ export default function PositionEditorModal({ onClose, onCreate, initialTitle = 
       final.winner = null;
       final.pendingPlacement = null;
       final.moveNumber = 1;
-      await onCreate(title.trim(), final);
+      if (forChallenge) props.onApply(final);
+      else await props.onCreate(title.trim(), final);
     } finally {
       setBusy(false);
     }
@@ -164,18 +174,18 @@ export default function PositionEditorModal({ onClose, onCreate, initialTitle = 
 
           {/* Controls */}
           <div className="lg:w-80 flex-shrink-0 flex flex-col gap-3">
-            <input
+            {!forChallenge && <input
               value={title}
               onChange={e => setTitle(e.target.value)}
               placeholder={t.studyNewTitlePrompt}
               className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            />
+            />}
 
             <div>
               <div className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1">{t.editorBoardSize}</div>
               <div className="flex gap-2">
                 {([37, 48, 61] as const).map(s => (
-                  <button key={s} onClick={() => setBoardSize(s)}
+                  <button key={s} disabled={state.boardSize === s} onClick={() => setBoardSize(s)}
                     className={`px-3 py-1 rounded-lg text-sm border ${state.boardSize === s ? 'ring-2 ring-indigo-500 border-transparent bg-indigo-50 dark:bg-indigo-900/40' : 'border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50'}`}>
                     {s}
                   </button>
@@ -215,9 +225,9 @@ export default function PositionEditorModal({ onClose, onCreate, initialTitle = 
               <button onClick={onClose} className="flex-1 px-3 py-2 rounded-lg text-sm font-semibold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-600">
                 {t.cancel}
               </button>
-              <button onClick={handleCreate} disabled={!title.trim() || busy}
+              <button onClick={handleCreate} disabled={!canSubmit}
                 className="flex-1 px-3 py-2 rounded-lg text-sm font-semibold bg-indigo-500 hover:bg-indigo-600 text-white disabled:opacity-40">
-                {t.editorCreate}
+                {forChallenge ? t.editorApply : t.editorCreate}
               </button>
             </div>
           </div>

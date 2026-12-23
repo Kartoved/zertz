@@ -27,7 +27,7 @@ export default function PlayerProfileModal({ playerId, onClose }: PlayerProfileM
   const [showChallenge, setShowChallenge] = useState(false);
   const [challengeBoardSize, setChallengeBoardSize] = useState<37 | 48 | 61>(37);
   const [challengeRated, setChallengeRated] = useState(true);
-  const [challengePlayer, setChallengePlayer] = useState<1 | 2 | 'random'>(1);
+  const [challengePlayer, setChallengePlayer] = useState<1 | 2 | 'random'>('random');
   const [challengeTimePreset, setChallengeTimePreset] = useState<TimePresetId>('5+5');
   const [challengeLoading, setChallengeLoading] = useState(false);
   const [showPlayerGames, setShowPlayerGames] = useState(false);

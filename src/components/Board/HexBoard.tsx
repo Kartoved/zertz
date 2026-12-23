@@ -80,7 +80,7 @@ function FlyingMarble({ color, points, hopMs, animKey, prefix }: { color: Marble
 
 /** Lichess-style "last move" marks: a halo where a marble landed, a dashed ghost
  *  where a ring was taken away, and the jump path of a capture chain. */
-function LastMoveMarks({ move, pointOf, prefix, fadeTrace }: { move: Move; pointOf: (id: string) => Pt | null; prefix: string; fadeTrace?: boolean }) {
+function LastMoveMarks({ move, pointOf, prefix }: { move: Move; pointOf: (id: string) => Pt | null; prefix: string }) {
   const halo = (p: Pt, key: string) => (
     <circle key={key} cx={p.x} cy={p.y} r={HEX_SIZE * 1.02} fill="none" stroke={LAST_MOVE_COLOR} strokeWidth={HEX_SIZE * 0.13} opacity={0.75} />
   );
@@ -100,13 +100,12 @@ function LastMoveMarks({ move, pointOf, prefix, fadeTrace }: { move: Move; point
   const jumps = [move.data, ...(move.data.chain || [])];
   const path = [pointOf(jumps[0].from), ...jumps.map(j => pointOf(j.to))].filter((p): p is Pt => !!p);
   const end = path[path.length - 1];
-  // The capture trace (path, captured ghosts + dots) can fade out so it doesn't
-  // clutter the next move; the from/to halos stay. Keyed on the move's content
-  // so a re-render (e.g. an online poll) doesn't restart the fade.
+  // Completed jumps fade even when revisiting a position with continuations.
+  // A stable path key prevents an online poll from restarting the fade.
   const traceKey = jumps.map(j => `${j.from}>${j.to}`).join('|');
   return (
     <>
-      <g key={traceKey} className={fadeTrace ? 'zz-trace-fade' : undefined}>
+      <g key={traceKey} className="zz-trace-fade">
         {jumps.map((j, i) => {
           const c = pointOf(j.captured);
           return c && j.capturedColor ? <CapturedGhost key={`cg-${i}`} p={c} color={j.capturedColor} prefix={prefix} ringId={j.captured} /> : null;
@@ -199,10 +198,6 @@ interface HexBoardProps {
   coordinates?: boolean;
   /** The move that led to this position — highlighted on the board. */
   lastMove?: Move | null;
-  /** Fade a capture's trace (path + captured marbles) out after a moment —
-   *  for the live end of a line, where it would get in the way of the next move.
-   *  When browsing history it should stay (leave this off). */
-  fadeLastMoveTrace?: boolean;
   /** Jumps of a capture chain taken so far (jump-by-jump input): the board
    *  shows the in-between position and marks the jumped path. */
   capturePath?: CaptureMove[];
@@ -625,7 +620,7 @@ export default function HexBoard(props: HexBoardProps = {}) {
             {/* Last move highlight */}
             {props.lastMove && !capturePath?.length && (
               <g style={{ pointerEvents: 'none' }}>
-                <LastMoveMarks move={props.lastMove} pointOf={pointOf} prefix={gradPrefix} fadeTrace={props.fadeLastMoveTrace} />
+                <LastMoveMarks move={props.lastMove} pointOf={pointOf} prefix={gradPrefix} />
               </g>
             )}
 

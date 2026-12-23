@@ -542,6 +542,8 @@ export const ru = {
   editorTurn: 'Чей ход',
   editorReserve: 'Резерв',
   editorCaptures: 'Взятые',
+  editorApply: 'Применить',
+  editorRemove: 'Убрать позицию',
   editorCreate: 'Создать студию',
   studyClone: 'Скопировать себе',
   studyMakePublic: 'Опубликовать',

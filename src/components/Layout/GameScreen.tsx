@@ -286,7 +286,6 @@ export default function GameScreen() {
                 state={subStepBase ?? undefined}
                 drawable
                 lastMove={currentNode.move}
-                fadeLastMoveTrace={currentNode.children.length === 0}
                 onRingClick={subStepBase ? noop : handleRingClick}
                 selectedRingId={subStep && subStepBase ? subStep.jumps[subStep.step - 1].to : captureSteps.position ?? selectedRingId}
                 highlightedCaptures={subStepBase ? [] : availableCaptureChains.length ? captureSteps.nextJumps : highlightedCaptures}

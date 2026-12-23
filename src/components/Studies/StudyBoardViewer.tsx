@@ -420,7 +420,6 @@ export default function StudyBoardViewer({ study, onSaveTree }: { study: StudyNo
             preview
             coordinates
             lastMove={currentNode.move}
-            fadeLastMoveTrace={currentNode.children.length === 0}
           />
         </div>
         <div className="flex items-center justify-center gap-2 mt-3">

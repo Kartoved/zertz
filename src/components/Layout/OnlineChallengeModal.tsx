@@ -7,7 +7,8 @@ import * as roomsApi from '../../db/roomsApi';
 import { zipToState } from '../../game/zip';
 import { GameState } from '../../game/types';
 import { TimePresetId, FISCHER_PRESETS, TIME_CONTROLS } from './MainMenu';
-import { Check, Import, Plus, X } from 'lucide-react';
+import PositionEditorModal from '../Studies/PositionEditorModal';
+import { Check, Import, Pencil, Plus, X } from 'lucide-react';
 import TimeControlIcon from '../UI/TimeControlIcon';
 
 interface OnlineChallengeModalProps {
@@ -35,7 +36,7 @@ export default function OnlineChallengeModal({
   const [onlineStep, setOnlineStep] = useState<'board' | 'link'>(initialStep);
   const [selectedBoardSize, setSelectedBoardSize] = useState<37 | 48 | 61>(initialStartState?.boardSize ?? initialBoardSize);
   const [selectedPreset, setSelectedPreset] = useState<TimePresetId>(initialPreset);
-  const [selectedPlayer, setSelectedPlayer] = useState<1 | 2 | 'random'>(1);
+  const [selectedPlayer, setSelectedPlayer] = useState<1 | 2 | 'random'>('random');
   const [password, setPassword] = useState('');
   const [isRated, setIsRated] = useState(!initialStartState);
   const [createdRoomId, setCreatedRoomId] = useState<number | null>(null);
@@ -44,21 +45,36 @@ export default function OnlineChallengeModal({
   // Optional custom start position (imported ZIP). When set, board size is taken
   // from it and the size selector is disabled.
   const [importState, setImportState] = useState<GameState | null>(initialStartState);
+  const [editing, setEditing] = useState(false);
   const [showImport, setShowImport] = useState(false);
   const [importText, setImportText] = useState('');
   const [importErr, setImportErr] = useState(false);
 
+  const applyPosition = (position: GameState) => {
+    setImportState(position);
+    setSelectedBoardSize(position.boardSize);
+    setEditing(false);
+    setShowImport(false);
+    setImportErr(false);
+    setImportText('');
+  };
+
   const applyImport = () => {
     try {
-      const s = zipToState(importText.trim());
-      setImportState(s);
-      setSelectedBoardSize(s.boardSize);
-      setShowImport(false);
-      setImportErr(false);
+      applyPosition(zipToState(importText.trim()));
     } catch {
       setImportErr(true);
     }
   };
+
+  if (editing) {
+    return <PositionEditorModal
+      boardSize={selectedBoardSize}
+      initialState={importState}
+      onClose={() => setEditing(false)}
+      onApply={applyPosition}
+    />;
+  }
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
@@ -98,53 +114,43 @@ export default function OnlineChallengeModal({
                   ))}
                 </div>
 
-                {/* Import a custom start position (ZIP) */}
-                <div className="mt-2">
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold">
                   {importState ? (
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-medium">
-                        <Check size={14} />
-                        {t.importPosition}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => { setImportState(null); setImportText(''); }}
-                        aria-label={t.close}
-                        className="p-1 rounded text-gray-500 hover:text-red-500"
-                      >
+                    <div className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 pl-2 text-indigo-700 dark:text-indigo-200">
+                      <Check size={14} />
+                      {t.editorTurn} · {importState.currentPlayer === 'player1' ? t.studyPlayer1 : t.studyPlayer2}
+                      <button type="button" onClick={() => setImportState(null)}
+                        aria-label={t.editorRemove} title={t.editorRemove} className="p-2 hover:text-red-500">
                         <X size={15} />
                       </button>
                     </div>
-                  ) : showImport ? (
-                    <div className="space-y-1.5">
-                      <textarea
-                        value={importText}
-                        onChange={(e) => { setImportText(e.target.value); setImportErr(false); }}
-                        placeholder="ZIP…"
-                        rows={2}
-                        className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-2 font-mono text-xs text-gray-800 dark:text-gray-100 focus:outline-none focus:border-indigo-500 resize-y"
-                      />
-                      {importErr && <p className="text-xs text-red-500">{t.importError}</p>}
-                      <button
-                        type="button"
-                        onClick={applyImport}
-                        disabled={!importText.trim()}
-                        className="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-500 hover:bg-indigo-600 text-white disabled:opacity-50"
-                      >
-                        {t.importLoad}
-                      </button>
-                    </div>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => setShowImport(true)}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline"
-                    >
-                      <Import size={14} />
-                      {t.importPosition}
+                    <button type="button" onClick={() => setShowImport(!showImport)} aria-expanded={showImport}
+                      className="inline-flex items-center gap-1.5 min-h-9 text-indigo-600 dark:text-indigo-300 hover:underline">
+                      <Import size={15} />{t.importPosition}
                     </button>
                   )}
+                  <button type="button" onClick={() => setEditing(true)}
+                    className="inline-flex items-center gap-1.5 min-h-9 text-indigo-600 dark:text-indigo-300 hover:underline">
+                    <Pencil size={15} />{t.editorTitle}
+                  </button>
                 </div>
+                {showImport && (
+                  <div className="mt-1 space-y-1.5">
+                    <textarea
+                      value={importText}
+                      onChange={(e) => { setImportText(e.target.value); setImportErr(false); }}
+                      placeholder="ZIP…"
+                      rows={2}
+                      className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-900 p-2 font-mono text-xs text-gray-800 dark:text-gray-100 focus:outline-none focus:border-indigo-500 resize-y"
+                    />
+                    {importErr && <p className="text-xs text-red-500">{t.importError}</p>}
+                    <button type="button" onClick={applyImport} disabled={!importText.trim()}
+                      className="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-500 hover:bg-indigo-600 text-white disabled:opacity-50">
+                      {t.importLoad}
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div>

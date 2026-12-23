@@ -542,6 +542,8 @@ export const eo = {
   editorTurn: 'Kies vico',
   editorReserve: 'Rezervo',
   editorCaptures: 'Kaptitaj',
+  editorApply: 'Apliki',
+  editorRemove: 'Forigi pozicion',
   editorCreate: 'Krei studion',
   studyClone: 'Kopii al mi',
   studyMakePublic: 'Publikigi',
