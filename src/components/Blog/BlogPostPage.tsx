@@ -16,12 +16,11 @@ function formatDate(iso: string, locale: string): string {
 }
 
 export default function BlogPostPage() {
-  const { t, locale } = useI18n();
+  const { t, locale, language } = useI18n();
   const navigate = useNavigate();
   const { slug } = useParams<{ slug: string }>();
   const { toggleDarkMode, isDarkMode } = useUIStore();
   const post = slug ? getPostBySlug(slug) : null;
-  const lang = (locale === 'ru' || locale === 'eo') ? locale : 'en';
 
   return (
     <div className="theme-page min-h-screen bg-gray-100 dark:bg-gray-900">
@@ -59,7 +58,7 @@ export default function BlogPostPage() {
             <header className="mb-4 pb-3 border-b dark:border-gray-700">
               <h1 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">
                 {post.pinned && <Pin size={18} className="inline mr-2 text-amber-500" />}
-                {post.title[lang]}
+                {post.title[language]}
               </h1>
               <div className="mt-2 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                 <span>{formatDate(post.date, locale)}</span>
@@ -77,7 +76,7 @@ export default function BlogPostPage() {
               <img src={post.cover} alt="" className="w-full rounded-lg mb-4" />
             )}
             <div className="prose prose-sm md:prose-base dark:prose-invert max-w-none prose-headings:text-gray-900 dark:prose-headings:text-white prose-a:text-blue-600 dark:prose-a:text-blue-400">
-              <ReactMarkdown>{post.body[lang]}</ReactMarkdown>
+              <ReactMarkdown>{post.body[language]}</ReactMarkdown>
             </div>
           </article>
         )}

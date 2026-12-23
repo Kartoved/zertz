@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../../i18n';
 import { Newspaper, Rocket, Trophy } from 'lucide-react';
@@ -57,7 +58,15 @@ function AppUpdateCard({ version }: { version: string }) {
 }
 
 function BlogPostCard({ slug, title }: { slug: string; title: string }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const [headline, setHeadline] = useState(title);
+  useEffect(() => {
+    let active = true;
+    import('../../blog/loader').then(({ getPostBySlug }) => {
+      if (active) setHeadline(getPostBySlug(slug)?.title[language] || title);
+    }).catch(() => { if (active) setHeadline(title); });
+    return () => { active = false; };
+  }, [slug, language, title]);
   return (
     <Link
       to={`/news/${slug}`}
@@ -67,7 +76,7 @@ function BlogPostCard({ slug, title }: { slug: string; title: string }) {
         <Newspaper size={13} /> {t.blogNewPost}
       </div>
       <div className="text-sm font-medium text-gray-900 dark:text-white mt-0.5">
-        {title}
+        {headline}
       </div>
     </Link>
   );

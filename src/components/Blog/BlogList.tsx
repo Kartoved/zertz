@@ -15,11 +15,10 @@ function formatDate(iso: string, locale: string): string {
 }
 
 export default function BlogList() {
-  const { t, locale } = useI18n();
+  const { t, locale, language } = useI18n();
   const navigate = useNavigate();
   const { toggleDarkMode, isDarkMode } = useUIStore();
   const posts = getAllPosts();
-  const lang = (locale === 'ru' || locale === 'eo') ? locale : 'en';
 
   return (
     <div className="theme-page min-h-screen bg-gray-100 dark:bg-gray-900">
@@ -58,7 +57,7 @@ export default function BlogList() {
                   <div className="flex items-start justify-between gap-3 mb-1">
                     <h2 className="text-base md:text-lg font-bold text-gray-900 dark:text-white">
                       {post.pinned && <Pin size={15} className="inline mr-1.5 text-amber-500" />}
-                      {post.title[lang]}
+                      {post.title[language]}
                     </h2>
                     <span className="text-xs text-gray-400 dark:text-gray-500 flex-shrink-0 mt-1">
                       {formatDate(post.date, locale)}
