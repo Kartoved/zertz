@@ -2,7 +2,10 @@ import { Router } from 'express';
 import { pool } from '../db.js';
 import { authRequired, optionalAuth } from '../middleware/auth.js';
 
+import achievements from './achievements.js';
+
 const router = Router();
+router.use(achievements);
 const followsRouter = Router();
 
 // ==================== PLAYERS ====================

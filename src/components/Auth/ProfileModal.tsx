@@ -1,3 +1,4 @@
+import ProfileAchievements from '../Achievements/ProfileAchievements';
 import { useMemo, useState } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import CountryBadge from '../UI/CountryBadge';
@@ -121,6 +122,7 @@ export default function ProfileModal({ onClose }: ProfileModalProps) {
               <CountryBadge country={country} size={30} />
             </div>
             <div className="text-xl font-bold text-gray-900 dark:text-white">{user.username}</div>
+            <div className="my-2 space-y-2"><ProfileAchievements id={user.id} own/></div>
             <div className="text-sm text-gray-500 dark:text-gray-400">{t.registrationDate}: {formattedDate}</div>
           </div>
 

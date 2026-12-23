@@ -1,3 +1,4 @@
+import ProfileAchievements from '../Achievements/ProfileAchievements';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getPlayerProfile, followUser, unfollowUser, createChallenge, PlayerProfile } from '../../db/authApi';
@@ -127,7 +128,7 @@ export default function PlayerProfileModal({ playerId, onClose }: PlayerProfileM
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[60]">
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto">
         {/* Header */}
         <div className="p-4 border-b dark:border-gray-700 flex justify-between items-center">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white inline-flex items-center gap-2">
@@ -139,6 +140,7 @@ export default function PlayerProfileModal({ playerId, onClose }: PlayerProfileM
         </div>
 
         <div className="p-4 space-y-4">
+          <ProfileAchievements key={profile.id} id={profile.id} own={isMe}/>
           {/* Quote */}
           {profile.quote && (
             <div className="text-sm text-gray-600 dark:text-gray-400 italic">"{profile.quote}"</div>

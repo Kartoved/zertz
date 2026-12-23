@@ -112,6 +112,11 @@ async function ensureSchema() {
     );
   `);
 
+  await pool.query(`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS achievement_prefs JSONB;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS achievement_zone TEXT;
+  `);
+
   // Add rated/user columns to rooms (safe to re-run)
   await pool.query(`
     DO $$ BEGIN
